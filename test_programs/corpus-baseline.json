@@ -1,1095 +1,1313 @@
 {
   "counts": {
-    "no-solver": 134,
-    "not-proved": 0,
-    "pipeline-error": 1,
-    "proved": 0,
+    "no-solver": 0,
+    "not-proved": 12,
+    "pipeline-error": 2,
+    "proved": 121,
     "timed-out": 0,
-    "unsupported": 0
+    "unsupported": 9
   },
+  "memory_limit_mb": 8192,
+  "peak_child_rss_mb": 174,
   "results": [
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_as_attribute",
-      "outcome": "no-solver",
-      "seconds": 0.341
+      "outcome": "proved",
+      "seconds": 1.471
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_as_result_attr",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "proved",
+      "seconds": 1.317
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_as_result_attr_copy",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.326
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_as_result_attrs_copies",
-      "outcome": "no-solver",
-      "seconds": 0.274
+      "outcome": "proved",
+      "seconds": 1.317
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_as_result_const",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "proved",
+      "seconds": 1.316
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_as_result_global",
-      "outcome": "no-solver",
-      "seconds": 0.265
+      "outcome": "proved",
+      "seconds": 1.353
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_copy",
-      "outcome": "no-solver",
-      "seconds": 0.271
+      "outcome": "proved",
+      "seconds": 1.374
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_param_index",
-      "outcome": "no-solver",
-      "seconds": 0.271
+      "outcome": "proved",
+      "seconds": 1.396
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_set_1",
-      "outcome": "no-solver",
-      "seconds": 0.278
+      "outcome": "proved",
+      "seconds": 1.376
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_set_complex_composite_type",
-      "outcome": "no-solver",
-      "seconds": 0.274
+      "outcome": "proved",
+      "seconds": 1.51
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_set_composite_types_1",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.379
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "Failed to deserialize the following lines:",
       "exit_code": 1,
       "kind": "formal_verify_success",
       "name": "array_set_composite_types_3",
-      "outcome": "no-solver",
-      "seconds": 0.285
+      "outcome": "pipeline-error",
+      "seconds": 1.389
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "array_set_simple",
-      "outcome": "no-solver",
-      "seconds": 0.273
+      "outcome": "proved",
+      "seconds": 1.331
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "binary_search_v1",
-      "outcome": "no-solver",
-      "seconds": 0.48
+      "outcome": "proved",
+      "seconds": 2.063
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "binary_search_v2",
-      "outcome": "no-solver",
-      "seconds": 0.319
+      "outcome": "proved",
+      "seconds": 13.26
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "bitshifts",
-      "outcome": "no-solver",
-      "seconds": 0.318
+      "outcome": "proved",
+      "seconds": 1.387
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "boolean",
-      "outcome": "no-solver",
-      "seconds": 0.337
+      "outcome": "proved",
+      "seconds": 1.386
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "builtin_mem_ops",
-      "outcome": "no-solver",
-      "seconds": 0.286
+      "outcome": "proved",
+      "seconds": 1.403
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "builtin_runtime_hint",
-      "outcome": "no-solver",
-      "seconds": 0.322
+      "outcome": "proved",
+      "seconds": 1.301
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "call_struct_method",
-      "outcome": "no-solver",
-      "seconds": 0.283
+      "outcome": "proved",
+      "seconds": 1.386
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "cast",
-      "outcome": "no-solver",
-      "seconds": 0.314
+      "outcome": "proved",
+      "seconds": 1.338
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "cast_from_to_field",
-      "outcome": "no-solver",
-      "seconds": 0.275
+      "outcome": "proved",
+      "seconds": 1.356
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "comparison",
-      "outcome": "no-solver",
-      "seconds": 0.279
+      "outcome": "proved",
+      "seconds": 1.539
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "eq_trait",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.302
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "eq_trait_1",
-      "outcome": "no-solver",
-      "seconds": 0.265
+      "outcome": "proved",
+      "seconds": 1.338
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "exists_big_element_sum",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "proved",
+      "seconds": 1.838
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "exists_zero_in_array",
-      "outcome": "no-solver",
-      "seconds": 0.28
+      "outcome": "proved",
+      "seconds": 1.471
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_arithmetic",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.428
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_minus_one_is_max",
-      "outcome": "no-solver",
-      "seconds": 0.26
+      "outcome": "proved",
+      "seconds": 1.306
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_wrapped_overflow_1",
-      "outcome": "no-solver",
-      "seconds": 0.254
+      "outcome": "proved",
+      "seconds": 1.354
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_wrapped_overflow_2",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.369
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_wrapped_overflow_3",
-      "outcome": "no-solver",
-      "seconds": 0.272
+      "outcome": "proved",
+      "seconds": 1.408
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_wrapped_overflow_4",
-      "outcome": "no-solver",
-      "seconds": 0.296
+      "outcome": "proved",
+      "seconds": 1.342
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "field_wrapped_overflow_5",
-      "outcome": "no-solver",
-      "seconds": 0.302
+      "outcome": "proved",
+      "seconds": 1.302
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_array_const",
-      "outcome": "no-solver",
-      "seconds": 0.299
+      "outcome": "proved",
+      "seconds": 1.337
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_blocks",
-      "outcome": "no-solver",
-      "seconds": 0.299
+      "outcome": "proved",
+      "seconds": 1.342
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_nested_complex",
-      "outcome": "no-solver",
-      "seconds": 0.3
+      "outcome": "proved",
+      "seconds": 1.338
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_nested_simple",
-      "outcome": "no-solver",
-      "seconds": 0.291
+      "outcome": "proved",
+      "seconds": 1.34
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_simple",
-      "outcome": "no-solver",
-      "seconds": 0.29
+      "outcome": "proved",
+      "seconds": 1.363
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_structure_const",
-      "outcome": "no-solver",
-      "seconds": 0.296
+      "outcome": "proved",
+      "seconds": 1.367
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "for_loop_tuple_const",
-      "outcome": "no-solver",
-      "seconds": 0.289
+      "outcome": "proved",
+      "seconds": 1.35
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "forall_max_is_max",
-      "outcome": "no-solver",
-      "seconds": 0.287
+      "outcome": "proved",
+      "seconds": 1.383
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "forall_structure",
-      "outcome": "no-solver",
-      "seconds": 0.287
+      "outcome": "proved",
+      "seconds": 1.389
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "forall_sum_of_evens",
-      "outcome": "no-solver",
-      "seconds": 0.295
+      "outcome": "proved",
+      "seconds": 1.431
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "func_call_in_annotation",
-      "outcome": "no-solver",
-      "seconds": 0.29
+      "outcome": "proved",
+      "seconds": 1.342
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "func_call_in_if",
-      "outcome": "no-solver",
-      "seconds": 0.291
+      "outcome": "proved",
+      "seconds": 1.366
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "func_call_in_if_2",
-      "outcome": "no-solver",
-      "seconds": 0.293
+      "outcome": "proved",
+      "seconds": 1.38
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "func_call_in_if_3",
-      "outcome": "no-solver",
-      "seconds": 0.29
+      "outcome": "proved",
+      "seconds": 1.374
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "func_call_in_if_4",
-      "outcome": "no-solver",
-      "seconds": 0.285
+      "outcome": "proved",
+      "seconds": 1.378
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_attribute_name_resolution_1",
-      "outcome": "no-solver",
-      "seconds": 0.287
+      "outcome": "proved",
+      "seconds": 1.39
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_attribute_name_resolution_2",
-      "outcome": "no-solver",
-      "seconds": 0.289
+      "outcome": "proved",
+      "seconds": 1.323
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_attribute_name_resolution_3",
-      "outcome": "no-solver",
-      "seconds": 0.287
+      "outcome": "proved",
+      "seconds": 1.336
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_attribute_type_check_1",
-      "outcome": "no-solver",
-      "seconds": 0.294
+      "outcome": "proved",
+      "seconds": 1.343
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_attribute_type_check_2",
-      "outcome": "no-solver",
-      "seconds": 0.289
+      "outcome": "proved",
+      "seconds": 1.347
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_attribute_type_check_3",
-      "outcome": "no-solver",
-      "seconds": 0.285
+      "outcome": "proved",
+      "seconds": 1.333
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "fv_std_old",
-      "outcome": "no-solver",
-      "seconds": 0.288
+      "outcome": "proved",
+      "seconds": 1.406
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "generics_basic",
-      "outcome": "no-solver",
-      "seconds": 0.294
+      "outcome": "proved",
+      "seconds": 1.333
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "ghost_function_in_attribute",
-      "outcome": "no-solver",
-      "seconds": 0.28
+      "outcome": "proved",
+      "seconds": 1.376
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "global_const_in_module",
-      "outcome": "no-solver",
-      "seconds": 0.29
+      "outcome": "proved",
+      "seconds": 1.357
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "global_const_in_nested_module",
-      "outcome": "no-solver",
-      "seconds": 0.29
+      "outcome": "proved",
+      "seconds": 1.38
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "identity_function",
-      "outcome": "no-solver",
-      "seconds": 0.301
+      "outcome": "proved",
+      "seconds": 1.363
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "if_overflow_1",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.364
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "if_overflow_2",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.367
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "if_overflow_complex",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.35
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "implication_operator_1",
-      "outcome": "no-solver",
-      "seconds": 0.289
+      "outcome": "proved",
+      "seconds": 1.345
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "implication_operator_2",
-      "outcome": "no-solver",
-      "seconds": 0.293
+      "outcome": "proved",
+      "seconds": 1.354
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_array",
-      "outcome": "no-solver",
-      "seconds": 0.284
+      "outcome": "proved",
+      "seconds": 1.386
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_composite_array_with_const",
-      "outcome": "no-solver",
-      "seconds": 0.265
+      "outcome": "proved",
+      "seconds": 1.391
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_composite_array_with_var_1",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.393
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_composite_array_with_var_2",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.388
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_composite_array_with_var_3",
-      "outcome": "no-solver",
-      "seconds": 0.273
+      "outcome": "proved",
+      "seconds": 1.429
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_composite_array_with_var_4",
-      "outcome": "no-solver",
-      "seconds": 0.265
+      "outcome": "proved",
+      "seconds": 1.39
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_composite_array_with_var_5",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.393
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_var_array_with_constant",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.386
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "index_var_array_with_var",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.403
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_and",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.478
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_consts",
-      "outcome": "no-solver",
-      "seconds": 0.277
+      "outcome": "proved",
+      "seconds": 1.517
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_div",
-      "outcome": "no-solver",
-      "seconds": 0.274
+      "outcome": "proved",
+      "seconds": 1.552
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_mod",
-      "outcome": "no-solver",
-      "seconds": 0.27
+      "outcome": "proved",
+      "seconds": 1.6
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_mul",
-      "outcome": "no-solver",
-      "seconds": 0.259
+      "outcome": "proved",
+      "seconds": 1.572
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_mul_2",
-      "outcome": "no-solver",
-      "seconds": 0.265
+      "outcome": "proved",
+      "seconds": 1.399
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_not",
-      "outcome": "no-solver",
-      "seconds": 0.268
+      "outcome": "proved",
+      "seconds": 1.535
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_or",
-      "outcome": "no-solver",
-      "seconds": 0.277
+      "outcome": "proved",
+      "seconds": 1.516
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_sub",
-      "outcome": "no-solver",
-      "seconds": 0.265
+      "outcome": "proved",
+      "seconds": 1.513
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_sum",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.55
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "integer_xor",
-      "outcome": "no-solver",
-      "seconds": 0.261
+      "outcome": "proved",
+      "seconds": 1.631
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "is_even",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.346
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "is_power_of_2",
-      "outcome": "no-solver",
-      "seconds": 0.263
+      "outcome": "proved",
+      "seconds": 1.39
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "lhs_tuple_access",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "proved",
+      "seconds": 1.37
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "loop_decreases",
-      "outcome": "no-solver",
-      "seconds": 0.295
+      "outcome": "proved",
+      "seconds": 1.434
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "loop_invariant",
-      "outcome": "no-solver",
-      "seconds": 0.274
+      "outcome": "proved",
+      "seconds": 1.402
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "loop_invariant_2",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.479
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "loop_invariant_nested",
-      "outcome": "no-solver",
-      "seconds": 0.364
+      "outcome": "proved",
+      "seconds": 1.419
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "mutate_array_of_tuples",
-      "outcome": "no-solver",
-      "seconds": 0.571
+      "outcome": "proved",
+      "seconds": 1.486
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "non_full_path_global_var",
-      "outcome": "no-solver",
-      "seconds": 0.29
+      "outcome": "proved",
+      "seconds": 1.337
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "obvious_assert",
-      "outcome": "no-solver",
-      "seconds": 0.263
+      "outcome": "proved",
+      "seconds": 1.329
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "obvious_assume",
-      "outcome": "no-solver",
-      "seconds": 0.267
+      "outcome": "proved",
+      "seconds": 1.345
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "operation_comutativity",
-      "outcome": "no-solver",
-      "seconds": 0.262
+      "outcome": "proved",
+      "seconds": 1.373
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "safe_division",
-      "outcome": "no-solver",
-      "seconds": 0.272
+      "outcome": "proved",
+      "seconds": 1.333
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "shadow_global_const",
-      "outcome": "no-solver",
-      "seconds": 0.407
+      "outcome": "proved",
+      "seconds": 1.317
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "struct",
-      "outcome": "no-solver",
-      "seconds": 0.513
+      "outcome": "proved",
+      "seconds": 1.39
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "struct_return",
-      "outcome": "no-solver",
-      "seconds": 0.307
+      "outcome": "proved",
+      "seconds": 1.375
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "struct_return_basic",
-      "outcome": "no-solver",
-      "seconds": 0.291
+      "outcome": "proved",
+      "seconds": 1.314
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "tuple_deconstruct",
-      "outcome": "no-solver",
-      "seconds": 0.291
+      "outcome": "proved",
+      "seconds": 1.323
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "tuple_deconstruct_2",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "proved",
+      "seconds": 1.302
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "tuple_return",
-      "outcome": "no-solver",
-      "seconds": 0.337
+      "outcome": "proved",
+      "seconds": 1.363
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "tuple_return_basic",
-      "outcome": "no-solver",
-      "seconds": 0.456
+      "outcome": "proved",
+      "seconds": 1.361
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "tuples",
-      "outcome": "no-solver",
-      "seconds": 0.262
+      "outcome": "proved",
+      "seconds": 1.312
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "unconstrained_loop_terminates",
-      "outcome": "no-solver",
-      "seconds": 0.266
+      "outcome": "proved",
+      "seconds": 1.323
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "vector_for_loop",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.363
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_assorted_demo",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.457
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_basic",
-      "outcome": "no-solver",
-      "seconds": 0.297
+      "outcome": "proved",
+      "seconds": 1.359
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_equality",
-      "outcome": "no-solver",
-      "seconds": 0.377
+      "outcome": "proved",
+      "seconds": 1.36
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_exec_loops",
-      "outcome": "no-solver",
-      "seconds": 0.444
+      "outcome": "proved",
+      "seconds": 1.554
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_expectations",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.382
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_integer_props",
-      "outcome": "no-solver",
-      "seconds": 0.271
+      "outcome": "proved",
+      "seconds": 1.361
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_integers",
-      "outcome": "no-solver",
-      "seconds": 0.274
+      "outcome": "proved",
+      "seconds": 1.42
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_min",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "proved",
+      "seconds": 1.356
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_requires_ensures",
-      "outcome": "no-solver",
-      "seconds": 0.278
+      "outcome": "proved",
+      "seconds": 1.397
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_statements",
-      "outcome": "no-solver",
-      "seconds": 0.281
+      "outcome": "proved",
+      "seconds": 1.451
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_structural",
-      "outcome": "no-solver",
-      "seconds": 0.913
+      "outcome": "proved",
+      "seconds": 1.38
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
-      "exit_code": 1,
+      "construct": null,
+      "detail": "verification successful",
+      "exit_code": 0,
       "kind": "formal_verify_success",
       "name": "verus_test",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "proved",
+      "seconds": 1.331
     },
     {
+      "construct": null,
       "detail": "error: Non-ghost function baz was called in FV annotation",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "exec_function_in_attribute",
       "outcome": "pipeline-error",
-      "seconds": 0.223
+      "seconds": 0.947
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "fv_attribute_name_resolution_1",
-      "outcome": "no-solver",
-      "seconds": 0.262
+      "outcome": "not-proved",
+      "seconds": 1.311
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "fv_attribute_name_resolution_2",
-      "outcome": "no-solver",
-      "seconds": 0.268
+      "outcome": "not-proved",
+      "seconds": 1.34
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "fv_attribute_name_resolution_3",
-      "outcome": "no-solver",
-      "seconds": 0.272
+      "outcome": "not-proved",
+      "seconds": 1.326
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "fv_attribute_type_check_1",
-      "outcome": "no-solver",
-      "seconds": 0.317
+      "outcome": "not-proved",
+      "seconds": 1.342
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "fv_attribute_type_check_2",
-      "outcome": "no-solver",
-      "seconds": 0.623
+      "outcome": "not-proved",
+      "seconds": 1.334
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "fv_attribute_type_check_3",
-      "outcome": "no-solver",
-      "seconds": 0.286
+      "outcome": "not-proved",
+      "seconds": 1.387
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: loop must have a decreases clause",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "loop_break",
-      "outcome": "no-solver",
-      "seconds": 0.267
+      "outcome": "not-proved",
+      "seconds": 1.293
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: assertion failed",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "verus_assert_failure",
-      "outcome": "no-solver",
-      "seconds": 0.269
+      "outcome": "not-proved",
+      "seconds": 1.431
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: precondition not satisfied",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "verus_expectations_failure",
-      "outcome": "no-solver",
-      "seconds": 0.273
+      "outcome": "not-proved",
+      "seconds": 1.349
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: postcondition not satisfied",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "verus_post_failure",
-      "outcome": "no-solver",
-      "seconds": 0.268
+      "outcome": "not-proved",
+      "seconds": 1.38
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: precondition not satisfied",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "verus_requires_violation",
-      "outcome": "no-solver",
-      "seconds": 0.264
+      "outcome": "not-proved",
+      "seconds": 1.345
     },
     {
-      "detail": "Noir -> VIR pipeline completed; `venir` not available",
+      "construct": null,
+      "detail": "error: loop must have a decreases clause",
       "exit_code": 1,
       "kind": "formal_verify_failure",
       "name": "while_loop",
-      "outcome": "no-solver",
-      "seconds": 0.272
+      "outcome": "not-proved",
+      "seconds": 1.285
+    },
+    {
+      "construct": "format-string literals",
+      "detail": "not yet implemented: UNSUPPORTED: format-string literals",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "format_string_literal",
+      "outcome": "unsupported",
+      "seconds": 1.024
+    },
+    {
+      "construct": "an inclusive `for` range whose bounds are not compile-time constants",
+      "detail": "not yet implemented: UNSUPPORTED: an inclusive `for` range whose bounds are not compile-time constants",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "inclusive_range_with_parameter_bound",
+      "outcome": "unsupported",
+      "seconds": 1.023
+    },
+    {
+      "construct": "function types (lambdas, function values)",
+      "detail": "not yet implemented: UNSUPPORTED: function types (lambdas, function values)",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "lambda",
+      "outcome": "unsupported",
+      "seconds": 1.018
+    },
+    {
+      "construct": "unary negation of a non-constant value",
+      "detail": "not yet implemented: UNSUPPORTED: unary negation of a non-constant value",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "negation_of_a_value",
+      "outcome": "unsupported",
+      "seconds": 0.996
+    },
+    {
+      "construct": "a repeated vector literal `[expr; N]` of vector type",
+      "detail": "not yet implemented: UNSUPPORTED: a repeated vector literal `[expr; N]` of vector type",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "repeated_vector_literal",
+      "outcome": "unsupported",
+      "seconds": 1.01
+    },
+    {
+      "construct": "string literals",
+      "detail": "not yet implemented: UNSUPPORTED: string literals",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "string_literal",
+      "outcome": "unsupported",
+      "seconds": 1.014
+    },
+    {
+      "construct": "string types",
+      "detail": "not yet implemented: UNSUPPORTED: string types",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "string_type_parameter",
+      "outcome": "unsupported",
+      "seconds": 1.025
+    },
+    {
+      "construct": "vector types (`Vec<T>` / slices)",
+      "detail": "not yet implemented: UNSUPPORTED: vector types (`Vec<T>` / slices)",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "vector_from_array",
+      "outcome": "unsupported",
+      "seconds": 1.014
+    },
+    {
+      "construct": "vector literals",
+      "detail": "not yet implemented: UNSUPPORTED: vector literals",
+      "exit_code": 101,
+      "kind": "formal_verify_unsupported",
+      "name": "vector_literal",
+      "outcome": "unsupported",
+      "seconds": 1.014
     }
   ],
   "rlimit": 10,
-  "total_seconds": 40.3,
-  "wall_clock_timeout_secs": 120
+  "total_seconds": 208.5,
+  "wall_clock_timeout_secs": 120.0
 }

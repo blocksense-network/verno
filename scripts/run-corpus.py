@@ -65,12 +65,31 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 #: Verus' SMT resource limit, passed through to `venir`. Verus' own default is 10 and
 #: nothing in Verno sets it, so it is pinned here explicitly: an unpinned limit is the
 #: difference between "this proof regressed" and "this machine was busier today".
-RLIMIT = int(os.environ.get("VERNO_CORPUS_RLIMIT", "10"))
+def parse_limit(text: str) -> int | float:
+    """A limit as a number, kept an `int` when it is one so a stored `10` still equals it.
+
+    Verus' `--rlimit` is a float (and refuses 0), so a drill can lower it below 1."""
+    value = float(text)
+    if value <= 0:
+        sys.exit(f"a resource limit must be positive, not {text!r}")
+    return int(value) if value.is_integer() else value
+
+
+RLIMIT = parse_limit(os.environ.get("VERNO_CORPUS_RLIMIT", "10"))
 
 #: Wall-clock backstop per corpus entry, in seconds. Only reached if a process hangs;
 #: the SMT rlimit above should bite first. A measured run took the whole corpus completing the
 #: Noir->VIR pipeline in 43.4 s *in total*, so 120 s for a single entry is generous.
 WALL_CLOCK_TIMEOUT_SECS = float(os.environ.get("VERNO_CORPUS_TIMEOUT_SECS", "120"))
+
+#: Address-space ceiling for each entry's process tree (verno, venir and z3 inherit it), in
+#: MiB. The largest process the 144-entry corpus starts peaks at 174 MiB resident on Linux
+#: x86_64 (`peak_child_rss_mb` in the report); the ceiling is set far above that so it only ever stops a
+#: runaway, and it is pinned so that a run on a machine with more memory cannot prove what
+#: a run on a smaller one could not. An entry that hits it fails to allocate and lands in
+#: `pipeline-error`, never in `not-proved`. Not enforced where `resource` is unavailable
+#: (non-POSIX); the report records `null` then, and the baseline comparison refuses.
+MEMORY_LIMIT_MB = int(os.environ.get("VERNO_CORPUS_MEMORY_MB", "8192"))
 
 #: Both limits can be overridden through the environment, which exists so that the
 #: timeout/regression distinction can itself be tested: lower the budget and previously
@@ -82,6 +101,18 @@ WALL_CLOCK_TIMEOUT_SECS = float(os.environ.get("VERNO_CORPUS_TIMEOUT_SECS", "120
 
 SUCCESS_DIR = "formal_verify_success"
 FAILURE_DIR = "formal_verify_failure"
+#: Programs that use a construct Verno knowingly refuses, one or more per construct
+#: in the registry below. Their only healthy outcome is `unsupported`, naming exactly
+#: the construct the registry assigns them.
+UNSUPPORTED_DIR = "formal_verify_unsupported"
+CORPUS_KINDS = (SUCCESS_DIR, FAILURE_DIR, UNSUPPORTED_DIR)
+
+#: The constructs Verno knowingly refuses, kept equal to the translator's source by
+#: `cargo test -p formal_verification --lib unsupported_registry`.
+REGISTRY_PATH = REPO_ROOT / "test_programs" / "unsupported-constructs.json"
+
+#: Real Verno output, one file per outcome, for --self-test.
+FIXTURES_DIR = Path(__file__).resolve().parent / "corpus-fixtures"
 
 PROVED = "proved"
 NOT_PROVED = "not-proved"
@@ -120,6 +151,146 @@ class Result:
     seconds: float
     exit_code: int | None
     detail: str
+    #: For an `unsupported` entry, the construct its refusal named; else None.
+    construct: str | None = None
+
+
+UNSUPPORTED_PREFIX = "UNSUPPORTED: "
+
+
+def construct_of(output: str) -> str | None:
+    """The construct a refusal names: the text after `UNSUPPORTED: ` to the end of its line.
+
+    The same rule as `payload::panic_report::unsupported_construct` and the registry test
+    in `formal_verification`; the payload cross-check compares the two on every run."""
+    position = output.find(UNSUPPORTED_PREFIX)
+    if position < 0:
+        return None
+    named = output[position + len(UNSUPPORTED_PREFIX):].split("\n", 1)[0].strip()
+    return named or None
+
+
+@dataclass
+class Registry:
+    #: construct -> its registry entry
+    constructs: dict
+    #: unsupported corpus entry name -> the construct it must stop at
+    entry_construct: dict
+
+
+def load_registry(path: Path = REGISTRY_PATH) -> Registry:
+    data = json.loads(path.read_text())
+    if data.get("schema") != "verno.unsupported-constructs/v1":
+        sys.exit(f"{path}: unrecognised schema {data.get('schema')!r}")
+    constructs = {entry["construct"]: entry for entry in data["constructs"]}
+    entry_construct = {}
+    for entry in data["constructs"]:
+        for name in entry["corpus_entries"]:
+            entry_construct[name] = entry["construct"]
+    return Registry(constructs, entry_construct)
+
+
+def unsupported_problems(results: list[Result], registry: Registry, complete: bool) -> list[str]:
+    """Everything wrong with how this run met the constructs Verno refuses.
+
+    * A refusal anywhere in the corpus must name a registered construct. One that names
+      none (a bare `not yet implemented`, which a Noir dependency's own `todo!()` also
+      prints) or an unregistered one is not a known limitation, and is not allowed to
+      hide in the `unsupported` bucket.
+    * Every entry of the unsupported corpus must report `unsupported` and exactly the
+      construct the registry assigns it.
+    * In a complete (unfiltered) run every registered entry must have run, and there
+      must be at least one: a check over nothing passes by default.
+    """
+    problems: list[str] = []
+    for result in results:
+        if result.outcome == UNSUPPORTED and result.construct not in registry.constructs:
+            problems.append(
+                f"{result.kind}/{result.name}: refused a construct that is not in "
+                f"{REGISTRY_PATH.name}: {result.construct!r} — {result.detail}"
+            )
+    seen = set()
+    for result in results:
+        if result.kind != UNSUPPORTED_DIR:
+            continue
+        seen.add(result.name)
+        expected = registry.entry_construct.get(result.name)
+        if expected is None:
+            problems.append(f"{result.kind}/{result.name}: no registered construct claims it")
+        elif result.outcome != UNSUPPORTED or result.construct != expected:
+            problems.append(
+                f"{result.kind}/{result.name}: expected unsupported {expected!r}, "
+                f"got {result.outcome} {result.construct!r} — {result.detail}"
+            )
+    if complete:
+        if not seen:
+            problems.append(f"no {UNSUPPORTED_DIR} entry ran; nothing about unsupported "
+                            "constructs was checked")
+        for name in sorted(set(registry.entry_construct) - seen):
+            problems.append(f"{UNSUPPORTED_DIR}/{name}: registered, but not run")
+    return problems
+
+
+def drill_verdict(baseline: dict, results: list[Result]) -> list[str]:
+    """Whether a run under a *lowered* solver budget kept timeouts apart from lost proofs.
+
+    Every entry the baseline recorded as proved must have run, and must now be either
+    still proved or timed out by the solver's rlimit. A wall-clock kill (no exit code) is
+    not evidence that the solver saw the budget, and an entry with no verdict at all is
+    not a pass. At least one entry must actually have timed out, or the lowered budget
+    never reached the solver and the drill showed nothing.
+    """
+    problems: list[str] = []
+    now = {(r.kind, r.name): r for r in results}
+    budget_bit = 0
+    for entry in baseline["results"]:
+        if entry["outcome"] != PROVED:
+            continue
+        key = (entry["kind"], entry["name"])
+        label = f"{entry['kind']}/{entry['name']}"
+        result = now.get(key)
+        if result is None:
+            problems.append(f"{label}: proved in the baseline, not run in the drill")
+        elif result.outcome == TIMED_OUT and result.exit_code is None:
+            problems.append(f"{label}: killed by the wall clock, not stopped by the rlimit")
+        elif result.outcome == TIMED_OUT:
+            budget_bit += 1
+        elif result.outcome != PROVED:
+            problems.append(
+                f"{label}: proved in the baseline, {result.outcome} under a lower budget "
+                f"— {result.detail}"
+            )
+    if budget_bit == 0:
+        problems.append(
+            "no previously-proved entry timed out: the lowered rlimit never bit, so the "
+            "drill demonstrated nothing"
+        )
+    return problems
+
+
+def limit_process_memory() -> None:
+    """Runs in the child before exec: pin its address space, inherited by venir and z3."""
+    import resource
+
+    ceiling = MEMORY_LIMIT_MB * 1024 * 1024
+    resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
+
+
+def memory_limit_enforced() -> int | None:
+    try:
+        import resource  # noqa: F401
+    except ImportError:
+        return None
+    return MEMORY_LIMIT_MB
+
+
+def peak_child_rss_mb() -> int | None:
+    try:
+        import resource
+    except ImportError:
+        return None
+    # ru_maxrss is in KiB on Linux.
+    return resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024
 
 
 def find_verno() -> Path:
@@ -240,6 +411,7 @@ def run_entry(verno: Path, entry: Path, kind: str) -> Result:
             capture_output=True,
             text=True,
             timeout=WALL_CLOCK_TIMEOUT_SECS,
+            preexec_fn=limit_process_memory if memory_limit_enforced() else None,
         )
         output = completed.stdout + completed.stderr
         exit_code = completed.returncode
@@ -252,7 +424,8 @@ def run_entry(verno: Path, entry: Path, kind: str) -> Result:
     elapsed = time.monotonic() - started
 
     outcome, detail = classify(kind, exit_code, output, timed_out)
-    return Result(entry.name, kind, outcome, round(elapsed, 3), exit_code, detail)
+    construct = construct_of(output) if outcome == UNSUPPORTED else None
+    return Result(entry.name, kind, outcome, round(elapsed, 3), exit_code, detail, construct)
 
 
 def expected_outcomes(kind: str) -> set[str]:
@@ -263,6 +436,10 @@ def expected_outcomes(kind: str) -> set[str]:
     """
     if kind == SUCCESS_DIR:
         return {PROVED, NO_SOLVER}
+    if kind == UNSUPPORTED_DIR:
+        # A refusal happens while VIR is generated, before the solver, so it is the
+        # same with or without `venir`.
+        return {UNSUPPORTED}
     # The failure corpus asserts only that Verno rejects the program. Some of its entries
     # are rejected before the solver is ever reached (`exec_function_in_attribute` is
     # rejected during monomorphisation), which is the behaviour those entries are testing,
@@ -329,6 +506,17 @@ def check_payloads(results: list[Result]) -> tuple[int, list[str]]:
                 f"where the classifier read {result.outcome!r} — {result.detail}"
             )
             continue
+        if result.outcome == UNSUPPORTED:
+            # The construct read from the text and the one Verno put in its finding come
+            # from different code; they must name the same thing.
+            named = [f.get("construct") for f in payload.get("findings", [])
+                     if f.get("kind") == "limitation"]
+            if named != [result.construct]:
+                problems.append(
+                    f"{result.kind}/{result.name}: report names {named!r} where the "
+                    f"classifier read {result.construct!r}"
+                )
+                continue
         agreed += 1
 
     print()
@@ -374,16 +562,35 @@ def main() -> int:
         type=Path,
         help="write this run out as a baseline (implies --json)",
     )
+    parser.add_argument(
+        "--budget-drill",
+        type=Path,
+        metavar="BASELINE",
+        help=(
+            "run every entry BASELINE records as proved under a solver budget lowered with "
+            "VERNO_CORPUS_RLIMIT, and fail unless each one stays proved or times out — "
+            "never turns not-proved — and at least one times out"
+        ),
+    )
     args = parser.parse_args()
+
+    registry = load_registry()
+
+    if args.budget_drill:
+        if args.filter or args.write_baseline or args.baseline:
+            sys.exit("--budget-drill runs every proved entry and records nothing; "
+                     "it does not combine with --filter, --baseline or --write-baseline")
+        return run_budget_drill(json.loads(args.budget_drill.read_text()), args)
 
     verno = find_verno()
     print(f"verno:   {verno}")
-    print(f"rlimit:  {RLIMIT}   wall clock: {WALL_CLOCK_TIMEOUT_SECS}s   (pinned)")
+    print(f"rlimit:  {RLIMIT}   wall clock: {WALL_CLOCK_TIMEOUT_SECS}s   "
+          f"memory: {memory_limit_enforced()} MiB   (pinned)")
     print()
 
     results: list[Result] = []
     started = time.monotonic()
-    for kind in (SUCCESS_DIR, FAILURE_DIR):
+    for kind in CORPUS_KINDS:
         for entry in corpus_entries(kind):
             if args.filter and args.filter not in entry.name:
                 continue
@@ -409,7 +616,11 @@ def main() -> int:
     report = {
         "rlimit": RLIMIT,
         "wall_clock_timeout_secs": WALL_CLOCK_TIMEOUT_SECS,
+        "memory_limit_mb": memory_limit_enforced(),
         "total_seconds": round(total_seconds, 1),
+        # Informational, never compared: the largest resident set of any one process
+        # the corpus started, so the memory ceiling above can be judged against it.
+        "peak_child_rss_mb": peak_child_rss_mb(),
         "counts": {o: sum(1 for r in results if r.outcome == o) for o in OUTCOMES},
         "results": [asdict(r) for r in results],
     }
@@ -424,14 +635,82 @@ def main() -> int:
     if not args.no_payload_check:
         _, payload_problems = check_payloads(results)
 
+    refusal_problems = unsupported_problems(results, registry, complete=not args.filter)
+    print()
+    print(
+        f"unsupported constructs: {sum(1 for r in results if r.outcome == UNSUPPORTED)} "
+        f"refusals, {len(refusal_problems)} problems against {REGISTRY_PATH.name}"
+    )
+    for problem in refusal_problems:
+        print(f"  {problem}")
+
     exit_code = 0
     if args.baseline:
         exit_code = compare_to_baseline(json.loads(args.baseline.read_text()), results)
     elif unexpected:
         exit_code = 1
-    if payload_problems:
+    if payload_problems or refusal_problems:
         exit_code = 1
     return exit_code
+
+
+def run_budget_drill(baseline: dict, args: argparse.Namespace) -> int:
+    """`--budget-drill`: the timeout/regression distinction, demonstrated on the real corpus."""
+    if not RLIMIT < baseline.get("rlimit", 0):
+        print(
+            f"BUDGET DRILL REFUSED: rlimit {RLIMIT} is not lower than the baseline's "
+            f"{baseline.get('rlimit')}; set VERNO_CORPUS_RLIMIT to a lower value"
+        )
+        return 2
+    if (baseline.get("wall_clock_timeout_secs") != WALL_CLOCK_TIMEOUT_SECS
+            or baseline.get("memory_limit_mb") != memory_limit_enforced()):
+        print("BUDGET DRILL REFUSED: only the rlimit may differ from the baseline's limits")
+        return 2
+
+    verno = find_verno()
+    print(f"verno:   {verno}")
+    print(f"rlimit:  {RLIMIT} (lowered from the baseline's {baseline['rlimit']})   "
+          f"wall clock: {WALL_CLOCK_TIMEOUT_SECS}s   memory: {memory_limit_enforced()} MiB")
+    print()
+    results: list[Result] = []
+    started = time.monotonic()
+    for entry in baseline["results"]:
+        if entry["outcome"] != PROVED:
+            continue
+        directory = REPO_ROOT / "test_programs" / entry["kind"] / entry["name"]
+        if not (directory / "Nargo.toml").exists():
+            continue  # reported by drill_verdict as not run
+        result = run_entry(verno, directory, entry["kind"])
+        results.append(result)
+        print(f"  {result.outcome:<15} {entry['kind']}/{entry['name']}")
+    print()
+    print(f"{len(results)} previously-proved entries in {time.monotonic() - started:.1f}s")
+    for outcome in OUTCOMES:
+        count = sum(1 for r in results if r.outcome == outcome)
+        if count:
+            print(f"  {outcome:<15} {count}")
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps({
+            "budget_drill": True,
+            "rlimit": RLIMIT,
+            "baseline_rlimit": baseline["rlimit"],
+            "results": [asdict(r) for r in results],
+        }, indent=2, sort_keys=True) + "\n")
+
+    payload_problems: list[str] = []
+    if not args.no_payload_check:
+        _, payload_problems = check_payloads(results)
+
+    problems = drill_verdict(baseline, results)
+    print("\n--- budget drill ---")
+    for problem in problems + payload_problems:
+        print(f"  {problem}")
+    if problems or payload_problems:
+        return 1
+    print("every previously-proved entry stayed proved or timed out; none was reported "
+          "as a lost proof")
+    return 0
 
 
 def compare_to_baseline(baseline: dict, results: list[Result]) -> int:
@@ -452,13 +731,16 @@ def compare_to_baseline(baseline: dict, results: list[Result]) -> int:
     state is reported separately from a regression, because it reflects the machine rather
     than the code.
     """
-    if baseline.get("rlimit") != RLIMIT or (
-        baseline.get("wall_clock_timeout_secs") != WALL_CLOCK_TIMEOUT_SECS
+    if (
+        baseline.get("rlimit") != RLIMIT
+        or baseline.get("wall_clock_timeout_secs") != WALL_CLOCK_TIMEOUT_SECS
+        or baseline.get("memory_limit_mb") != memory_limit_enforced()
     ):
         print(
             "\nBASELINE MISMATCH: this run used different resource limits than the "
             f"baseline (baseline rlimit={baseline.get('rlimit')}, "
-            f"timeout={baseline.get('wall_clock_timeout_secs')}s). "
+            f"timeout={baseline.get('wall_clock_timeout_secs')}s, "
+            f"memory={baseline.get('memory_limit_mb')} MiB). "
             "The comparison would not be meaningful."
         )
         return 1
@@ -596,6 +878,7 @@ def self_test() -> int:
     baseline = {
         "rlimit": RLIMIT,
         "wall_clock_timeout_secs": WALL_CLOCK_TIMEOUT_SECS,
+        "memory_limit_mb": memory_limit_enforced(),
         "results": [
             {"kind": SUCCESS_DIR, "name": "was_proved_now_times_out", "outcome": PROVED},
             {"kind": SUCCESS_DIR, "name": "was_proved_now_fails", "outcome": PROVED},
@@ -631,6 +914,111 @@ def self_test() -> int:
     mismatched["rlimit"] = RLIMIT + 1
     exit_code = compare_to_baseline(mismatched, now_no_regression)
     check("mismatched resource limits refuse comparison", exit_code, 1)
+    mismatched = dict(baseline_no_regression)
+    mismatched["memory_limit_mb"] = (memory_limit_enforced() or 0) + 1
+    exit_code = compare_to_baseline(mismatched, now_no_regression)
+    check("a mismatched memory limit refuses comparison", exit_code, 1)
+
+    # --- real output, one fixture per outcome -------------------------------------
+    # Hand-written lines above say what the rules are; these say the rules hold for
+    # what Verno actually prints. Same classify(), same construct_of().
+    manifest = json.loads((FIXTURES_DIR / "manifest.json").read_text())
+    fixtures = manifest["fixtures"]
+    check("one real fixture for each of the six outcomes",
+          sorted(f["outcome"] for f in fixtures), sorted(OUTCOMES))
+    for fixture in fixtures:
+        output = (FIXTURES_DIR / fixture["file"]).read_text()
+        outcome, _ = classify(SUCCESS_DIR, fixture["exit_code"], output, timed_out=False)
+        check(f"real output {fixture['file']} classifies as {fixture['outcome']}",
+              outcome, fixture["outcome"])
+        construct = construct_of(output) if outcome == UNSUPPORTED else None
+        check(f"real output {fixture['file']} names construct {fixture['construct']!r}",
+              construct, fixture["construct"])
+
+    outcome, _ = classify(SUCCESS_DIR, 1, "", timed_out=False)
+    check("empty output is a pipeline error, never an answer", outcome, PIPELINE_ERROR)
+    outcome, _ = classify(SUCCESS_DIR, 1, "Verification not successful\n", timed_out=False)
+    check("text that only resembles the success banner is not proved", outcome != PROVED, True)
+
+    # --- unsupported constructs, against the registry -------------------------------
+    registry = load_registry()
+    check("the registry lists constructs", len(registry.constructs) > 0, True)
+    check("the registry names unsupported corpus entries", len(registry.entry_construct) > 0, True)
+    some_entry, its_construct = sorted(registry.entry_construct.items())[0]
+    other_construct = next(c for c in sorted(registry.constructs) if c != its_construct)
+
+    message = f"Message:  not yet implemented: UNSUPPORTED: {its_construct}\nLocation: x.rs:1\n"
+    check("the construct is read to the end of its line", construct_of(message), its_construct)
+    check("output without the prefix names no construct",
+          construct_of("not yet implemented\n"), None)
+
+    def unsupported(name: str, kind: str, outcome: str, construct: str | None) -> Result:
+        return Result(name, kind, outcome, 0.0, 101, "", construct)
+
+    healthy = [
+        unsupported(name, UNSUPPORTED_DIR, UNSUPPORTED, construct)
+        for name, construct in sorted(registry.entry_construct.items())
+    ]
+    check("the registry's own corpus, as registered, has no problems",
+          unsupported_problems(healthy, registry, complete=True), [])
+
+    def problems_after(replace: Result) -> list[str]:
+        run = [replace if r.name == replace.name else r for r in healthy]
+        return unsupported_problems(run, registry, complete=True)
+
+    check("an unsupported entry that reports a different construct fails",
+          len(problems_after(unsupported(some_entry, UNSUPPORTED_DIR, UNSUPPORTED, other_construct))), 1)
+    check("an unsupported entry misread as not-proved fails",
+          len(problems_after(unsupported(some_entry, UNSUPPORTED_DIR, NOT_PROVED, None))), 1)
+    check("a registered unsupported entry missing from the run fails",
+          len(unsupported_problems(healthy[1:], registry, complete=True)), 1)
+    check("...unless the run was filtered",
+          unsupported_problems(healthy[1:], registry, complete=False), [])
+    check("an unsupported corpus with no entries at all fails",
+          len(unsupported_problems([], registry, complete=True)) > 0, True)
+    unlisted = unsupported("x", SUCCESS_DIR, UNSUPPORTED, "a construct nobody registered")
+    check("a refusal naming an unregistered construct fails, wherever it happens",
+          len(unsupported_problems(healthy + [unlisted], registry, complete=True)), 1)
+    bare = unsupported("y", FAILURE_DIR, UNSUPPORTED, None)
+    check("a bare `not yet implemented` (e.g. from a Noir dependency) fails",
+          len(unsupported_problems(healthy + [bare], registry, complete=True)), 1)
+
+    # Unsupported entries must not move the counts the sync is judged by. The counts
+    # are stated here, not recomputed from the same list the comparison reads.
+    with_unsupported = now_no_regression + healthy
+    check("adding the unsupported corpus leaves `proved` where the baseline had it",
+          sum(1 for r in with_unsupported if r.outcome == PROVED), 1)
+    check("adding the unsupported corpus leaves `not-proved` where the baseline had it",
+          sum(1 for r in with_unsupported if r.outcome == NOT_PROVED), 0)
+    exit_code = compare_to_baseline(baseline_no_regression, with_unsupported)
+    check("new unsupported entries are not a regression", exit_code, 0)
+
+    # --- the budget drill -----------------------------------------------------------
+    drill_baseline = {
+        "results": [
+            {"kind": SUCCESS_DIR, "name": "a", "outcome": PROVED},
+            {"kind": SUCCESS_DIR, "name": "b", "outcome": PROVED},
+            {"kind": FAILURE_DIR, "name": "c", "outcome": NOT_PROVED},
+        ]
+    }
+
+    def drilled(a: str, b: str, a_exit: int | None = 1) -> list[Result]:
+        return [Result("a", SUCCESS_DIR, a, 0.0, a_exit, ""),
+                Result("b", SUCCESS_DIR, b, 0.0, 1, "")]
+
+    check("drill: a proof that times out under a lower budget passes",
+          drill_verdict(drill_baseline, drilled(TIMED_OUT, PROVED)), [])
+    check("drill: a proof that turns not-proved under a lower budget fails",
+          len(drill_verdict(drill_baseline, drilled(TIMED_OUT, NOT_PROVED))), 1)
+    check("drill: a budget that never bit fails (nothing timed out)",
+          len(drill_verdict(drill_baseline, drilled(PROVED, PROVED))), 1)
+    check("drill: a wall-clock kill is not evidence the solver saw the budget",
+          sum("wall clock" in p for p in
+              drill_verdict(drill_baseline, drilled(TIMED_OUT, PROVED, a_exit=None))), 1)
+    check("drill: an entry with no verdict fails",
+          len(drill_verdict(drill_baseline, drilled(TIMED_OUT, NO_SOLVER))), 1)
+    check("drill: a proved entry missing from the drill fails",
+          len(drill_verdict(drill_baseline, drilled(TIMED_OUT, PROVED)[:1])), 1)
 
     print()
     if failures:

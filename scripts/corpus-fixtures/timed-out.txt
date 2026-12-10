@@ -1,0 +1,4 @@
+error: function body check: Resource limit (rlimit) exceeded; consider rerunning with --profile for more details
+
+verno: wrote verification report to <repo>/test_programs/formal_verify_success/array_as_attribute/target/verno-report.json
+Verification failed due to 1 previous errors!

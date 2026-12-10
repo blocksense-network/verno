@@ -1,0 +1,2 @@
+Verification successful!
+verno: wrote verification report to <repo>/test_programs/formal_verify_success/array_as_attribute/target/verno-report.json

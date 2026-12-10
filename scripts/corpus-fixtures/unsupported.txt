@@ -1,0 +1,51 @@
+
+thread 'main' panicked at formal_verification/src/vir_backend/vir_gen/expr_to_vir/types.rs:56:13:
+not yet implemented: UNSUPPORTED: function types (lambdas, function values)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: formal_verification::vir_backend::vir_gen::expr_to_vir::types::ast_type_to_vir_type
+   3: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_ident_to_vir_expr
+   4: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_expr_to_vir_expr
+   5: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_tuple_to_vir_expr::{{closure}}
+   6: core::iter::adapters::map::map_fold::{{closure}}
+   7: <core::slice::iter::Iter<T> as core::iter::traits::iterator::Iterator>::fold
+   8: <core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::fold
+   9: core::iter::traits::iterator::Iterator::for_each
+  10: alloc::vec::Vec<T,A>::extend_trusted
+  11: <alloc::vec::Vec<T,A> as alloc::vec::spec_extend::SpecExtend<T,I>>::spec_extend
+  12: <alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter
+  13: <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter
+  14: <alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter
+  15: core::iter::traits::iterator::Iterator::collect
+  16: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_tuple_to_vir_expr
+  17: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_expr_to_vir_expr
+  18: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_expr_to_stmt
+  19: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_block_to_vir_expr::{{closure}}
+  20: core::iter::adapters::map::map_fold::{{closure}}
+  21: <core::slice::iter::Iter<T> as core::iter::traits::iterator::Iterator>::fold
+  22: <core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::fold
+  23: core::iter::traits::iterator::Iterator::for_each
+  24: alloc::vec::Vec<T,A>::extend_trusted
+  25: <alloc::vec::Vec<T,A> as alloc::vec::spec_extend::SpecExtend<T,I>>::spec_extend
+  26: <alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter
+  27: <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter
+  28: <alloc::vec::Vec<T> as core::iter::traits::collect::FromIterator<T>>::from_iter
+  29: core::iter::traits::iterator::Iterator::collect
+  30: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_block_to_vir_expr
+  31: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::ast_expr_to_vir_expr
+  32: formal_verification::vir_backend::vir_gen::expr_to_vir::expr::func_body_to_vir_expr
+  33: formal_verification::vir_backend::vir_gen::function::build_funx_with_ready_annotations
+  34: formal_verification::vir_backend::vir_gen::build_krate_with_ready_annotations
+  35: formal_verification::vir_backend::create_verus_vir_with_ready_annotations
+  36: formal_verification::driver::compilation_pipeline::modified_compile_no_check
+  37: formal_verification::driver::compilation_pipeline::modified_compile_for_entry_internal
+  38: formal_verification::driver::compilation_pipeline::compile_and_build_vir_krate
+  39: verno::cli::fv_cmd::verify_workspace_binaries
+  40: verno::cli::fv_cmd::run
+  41: core::ops::function::FnOnce::call_once
+  42: verno::cli::cli_components::with_workspace
+  43: verno::cli::run_cli
+  44: verno::main
+  45: core::ops::function::FnOnce::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.

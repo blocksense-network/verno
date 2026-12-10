@@ -1,0 +1,4 @@
+verno: wrote verification report to <repo>/test_programs/formal_verify_success/array_as_attribute/target/verno-report.json
+Failed to start the Venir binary with the following error message
+No such file or directory (os error 2)
+To fix this issue you can run the command nix develop

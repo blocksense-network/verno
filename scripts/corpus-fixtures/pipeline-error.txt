@@ -1,0 +1,9 @@
+error: Non-ghost function baz was called in FV annotation
+   ┌─ test_programs/formal_verify_failure/exec_function_in_attribute/src/main.nr:11:4
+   │
+11 │ fn baz() -> u32 {
+   │    ---
+   │
+
+verno: wrote verification report to <repo>/test_programs/formal_verify_failure/exec_function_in_attribute/target/verno-report.json
+Aborting due to 1 previous error

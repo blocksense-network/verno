@@ -1,0 +1,18 @@
+{
+  "about": "Real output of `verno --program-dir <entry> formal-verify -- --rlimit <r>`, stdout and stderr merged, captured on Linux x86_64 with venir, vstd.vir and z3 4.12.5 built as AGENTS.md describes; the checkout path is replaced by <repo>. `run-corpus.py --self-test` classifies each one with the same classify() a corpus run uses and requires the outcome named here, so the classifier is tested against what Verno prints rather than against hand-written lines. One fixture per outcome; the self-test requires all six.",
+  "fixtures": [
+    {"file": "proved.txt", "exit_code": 0, "outcome": "proved", "construct": null,
+     "command": "formal_verify_success/array_as_attribute, --rlimit 10"},
+    {"file": "not-proved.txt", "exit_code": 1, "outcome": "not-proved", "construct": null,
+     "command": "formal_verify_failure/verus_post_failure, --rlimit 10"},
+    {"file": "timed-out.txt", "exit_code": 1, "outcome": "timed-out", "construct": null,
+     "command": "formal_verify_success/array_as_attribute, --rlimit 0.001"},
+    {"file": "unsupported.txt", "exit_code": 101, "outcome": "unsupported",
+     "construct": "function types (lambdas, function values)",
+     "command": "formal_verify_unsupported/lambda, --rlimit 10"},
+    {"file": "no-solver.txt", "exit_code": 1, "outcome": "no-solver", "construct": null,
+     "command": "formal_verify_success/array_as_attribute, --rlimit 10, venir not on PATH"},
+    {"file": "pipeline-error.txt", "exit_code": 1, "outcome": "pipeline-error", "construct": null,
+     "command": "formal_verify_failure/exec_function_in_attribute, --rlimit 10"}
+  ]
+}
