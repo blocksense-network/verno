@@ -4,6 +4,8 @@ pub mod driver;
 pub mod param_source;
 pub mod payload;
 pub mod signed_field;
+#[cfg(test)]
+mod unsupported_registry;
 pub mod venir_communication;
 pub mod vir_backend;
 

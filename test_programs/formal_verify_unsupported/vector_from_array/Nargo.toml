@@ -1,0 +1,7 @@
+[package]
+name = "fv_unsupported_vector_from_array"
+type = "bin"
+authors = [""]
+compiler_version = ">=0.34.0"
+
+[dependencies]

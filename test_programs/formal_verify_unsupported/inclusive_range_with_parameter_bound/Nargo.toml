@@ -1,0 +1,7 @@
+[package]
+name = "fv_unsupported_inclusive_range_with_parameter_bound"
+type = "bin"
+authors = [""]
+compiler_version = ">=0.34.0"
+
+[dependencies]

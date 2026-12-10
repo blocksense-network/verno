@@ -42,3 +42,9 @@ num-traits.workspace = true
 
 # Error handling
 thiserror.workspace = true
+
+[dev-dependencies]
+# Read the translator's own source in `unsupported_registry`, so that comments and string
+# literals are not mistaken for `todo!()` sites and a split call is not missed.
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", features = ["full", "visit"] }

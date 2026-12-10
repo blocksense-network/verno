@@ -1037,9 +1037,12 @@ fn ast_for_to_vir_expr(
     // before this point and does not reach here; see
     // `lowering::loop_unroll`. Recorded in docs/src/limitations.md.
     if for_expression.inclusive {
+        // The first line is the construct's name and must not vary with the program:
+        // it is what `test_programs/unsupported-constructs.json` lists. The bounds go
+        // on the next line.
         todo!(
-            "UNSUPPORTED: an inclusive `for` range (`{}..={}`) whose bounds are not \
-             compile-time constants; see the Limitations page in the Verno book",
+            "UNSUPPORTED: an inclusive `for` range whose bounds are not compile-time constants\n\
+             (`{}..={}`); see the Limitations page in the Verno book",
             for_expression.start_range,
             for_expression.end_range
         );

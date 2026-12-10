@@ -1583,8 +1583,10 @@ dependencies = [
  "num-bigint 0.4.8",
  "num-bigint 0.5.1",
  "num-traits",
+ "proc-macro2",
  "serde",
  "serde_json",
+ "syn 2.0.119",
  "thiserror 1.0.69",
  "vir",
 ]

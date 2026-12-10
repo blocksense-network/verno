@@ -1,0 +1,66 @@
+{
+  "schema": "verno.unsupported-constructs/v1",
+  "about": "The constructs Verno knowingly refuses. Each `construct` is, character for character, the text after `UNSUPPORTED: ` up to the end of the first line of the refusing `todo!()` in formal_verification/src; `cargo test -p formal_verification --lib unsupported_registry` keeps this list and the source equal in both directions. scripts/run-corpus.py reads it: a run that stops at a construct listed here is reported as `unsupported`, never as a failed proof; a refusal naming a construct not listed here fails the run. Each `corpus_entries` name is a program under test_programs/formal_verify_unsupported/ that must stop at exactly that construct; a construct with no such program says why in `unreached_because`. Human-readable form: docs/src/limitations.md.",
+  "constructs": [
+    {
+      "construct": "function types (lambdas, function values)",
+      "corpus_entries": ["lambda"],
+      "unreached_because": null
+    },
+    {
+      "construct": "vector types (`Vec<T>` / slices)",
+      "corpus_entries": ["vector_from_array"],
+      "unreached_because": null
+    },
+    {
+      "construct": "vector literals",
+      "corpus_entries": ["vector_literal"],
+      "unreached_because": null
+    },
+    {
+      "construct": "a repeated vector literal `[expr; N]` of vector type",
+      "corpus_entries": ["repeated_vector_literal"],
+      "unreached_because": null
+    },
+    {
+      "construct": "string types",
+      "corpus_entries": ["string_type_parameter"],
+      "unreached_because": null
+    },
+    {
+      "construct": "string literals",
+      "corpus_entries": ["string_literal"],
+      "unreached_because": null
+    },
+    {
+      "construct": "format-string literals",
+      "corpus_entries": ["format_string_literal"],
+      "unreached_because": null
+    },
+    {
+      "construct": "format-string types",
+      "corpus_entries": [],
+      "unreached_because": "A value of this type is made by a format-string literal, and the literal is refused first (`format-string literals`). No Noir program was found that reaches the type without one."
+    },
+    {
+      "construct": "`match` expressions and enums",
+      "corpus_entries": [],
+      "unreached_because": "Noir v1.0.0-beta.26 rejects `match` and `enum` with \"This requires the unstable feature 'enums' which is not enabled\" before Verno sees the program."
+    },
+    {
+      "construct": "a `let` in expression position",
+      "corpus_entries": [],
+      "unreached_because": "The monomorphiser emits `let` as a block statement, which Verno translates elsewhere. No Noir program was found that reaches this arm."
+    },
+    {
+      "construct": "unary negation of a non-constant value",
+      "corpus_entries": ["negation_of_a_value"],
+      "unreached_because": null
+    },
+    {
+      "construct": "an inclusive `for` range whose bounds are not compile-time constants",
+      "corpus_entries": ["inclusive_range_with_parameter_bound"],
+      "unreached_because": null
+    }
+  ]
+}
