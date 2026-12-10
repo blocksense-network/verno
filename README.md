@@ -50,7 +50,19 @@ If you don't have Nix, you can set up the environment by running the following s
 ./venir_build.sh
 ```
 
-These scripts will download and build the required dependencies. Please follow any instructions printed by the scripts.
+These scripts download and build the verifier back end: `bin/venir`, the Verus standard
+library `lib/vstd.vir`, and the z3 4.12.5 solver it was checked against, `lib/z3`. Verno finds
+all three through the environment:
+
+```bash
+export PATH="$PWD/bin:$PATH"
+export VARGO_TARGET_DIR="$PWD/lib"
+export VERUS_Z3_PATH="$PWD/lib/z3"
+```
+
+`venir_build.sh` needs `patchelf`, and both scripts need `git`, `curl` and `unzip`. Without
+`VERUS_Z3_PATH` every proof stops with `could not execute z3 process`. [`AGENTS.md`](AGENTS.md)
+has the full procedure, with timings, as tested on a fresh Linux machine.
 
 #### 3. Build and Test
 
@@ -157,7 +169,8 @@ Three things exist to keep that pin from quietly rotting. Each is a CI job
 cargo check --workspace --all-targets --locked
 cargo test -p formal_verification --lib --locked
 
-# 3. The proof corpus still behaves as it did. Roughly two minutes for 135 programs.
+# 3. The proof corpus still behaves as it did. About 3.5 minutes for 144 programs with
+#    the solver (venir, vstd.vir and z3 set up as above), about 2.5 without it.
 ./scripts/run-corpus.py --baseline test_programs/corpus-baseline.json
 ```
 
@@ -182,14 +195,36 @@ does not fail cleanly:
 | `no-solver` | the whole Noir → VIR pipeline completed but `venir` is not installed. A pass of the compiler-facing half of Verno — which is the half an upstream bump breaks |
 | `pipeline-error` | Verno failed before reaching the solver. This is where an unabsorbed upstream change lands |
 
-The resource limits are pinned in the script itself, and it refuses to compare two runs
-taken under different limits, so a baseline means the same thing on every machine. Its own
-classification rules are covered by `./scripts/run-corpus.py --self-test`, which needs no
-solver.
+The resource limits — the solver's `--rlimit`, a wall-clock backstop and a memory ceiling —
+are pinned in the script itself, and it refuses to compare two runs taken under different
+limits, so a baseline means the same thing on every machine. Its own classification rules
+are covered by `./scripts/run-corpus.py --self-test`, which needs no solver and checks them
+against real captured output for each of the six outcomes.
 
-`venir` and the Verus standard library are currently Linux-only, so on macOS every entry
-stops at `no-solver`. That is still a useful signal — it is the entire front end — but it is
-not a proof run, and the harness says so rather than reporting a pass.
+The committed baseline is a solver run (Linux x86_64, z3 4.12.5): 121 proved, 12 not-proved,
+9 unsupported and 2 pipeline-error of 144. `venir` and the Verus standard library are **not**
+Linux-only: on aarch64-darwin they build and give the same 121 / 12 / 2 on the 135 entries
+the two runs share (measured 2026-08-31, before the unsupported entries existed). What
+was platform-specific is this repository's Nix packaging (see AGENTS.md). On a machine where
+they have not been built, every entry that reaches the solver stops at `no-solver`. That is
+still a useful signal — it is the entire front end — but it is not a proof run, the harness
+reports it as a change of solver availability against the solver baseline rather than as a
+pass, and the CI job is such a run.
+
+That a timeout is never read as a lost proof is checked on the real corpus, not only by the
+self-test: lower the solver's budget and the previously-proved entries must stay proved or
+time out, never turn not-proved.
+
+```bash
+VERNO_CORPUS_RLIMIT=0.001 ./scripts/run-corpus.py --budget-drill test_programs/corpus-baseline.json
+```
+
+At `0.001`, 35 of the 121 time out and none is reported as a lost proof (about 3 minutes).
+
+The `unsupported` outcome is only given for a construct listed in
+`test_programs/unsupported-constructs.json`; each listed construct that a program can reach
+has an entry under `test_programs/formal_verify_unsupported/` that must stop at exactly that
+construct. See the Limitations page of the book.
 
 ## Conclusion
 

@@ -16,6 +16,13 @@ The `UNSUPPORTED:` prefix is what the regression harness (`scripts/run-corpus.py
 on. It classifies such a run as **unsupported** rather than as a failed proof, so hitting a
 limitation does not move the proved/not-proved counts a version bump is judged against.
 
+The same list, in machine-readable form, is `test_programs/unsupported-constructs.json`:
+each construct exactly as the refusal names it (the text after `UNSUPPORTED: ` to the end of
+that line), and the program under `test_programs/formal_verify_unsupported/` that reaches it.
+`cargo test -p formal_verification --lib unsupported_registry` fails if that file and the
+translator's `todo!()`s disagree in either direction, and the harness fails a run whose
+refusal names a construct the file does not list.
+
 *Verified against Noir `v1.0.0-beta.26`.*
 
 ## Unsupported constructs
@@ -23,28 +30,35 @@ limitation does not move the proved/not-proved counts a version bump is judged a
 | Construct | Example | What happens |
 |---|---|---|
 | **Lambdas and function values** | `let f = \|x\| x / 2;` | `UNSUPPORTED: function types (lambdas, function values)` |
-| **Vectors** (`Vector`, formerly `Slice`) | see the note below | `UNSUPPORTED: vector types (Vec<T> / slices)`, `vector literals` |
+| **Vectors** (`Vector`, formerly `Slice`) | `let v = @[x, x];`, `[x, x].as_vector()`, `@[x; 3]` | `UNSUPPORTED: vector literals` / ``vector types (`Vec<T>` / slices)`` / ``a repeated vector literal `[expr; N]` of vector type`` |
 | **Strings** | `let s = "hello";` | `UNSUPPORTED: string literals` / `string types` |
 | **Format strings** | `f"{x}"` | `UNSUPPORTED: format-string literals` / `format-string types` |
 | **`match` expressions and enums** | `match c { ... }` | `UNSUPPORTED: match expressions and enums` |
 | **Unary negation of a non-constant value** | `-x` where `x` is a variable | `UNSUPPORTED: unary negation of a non-constant value` |
-| **Inclusive `for` ranges with non-constant bounds** | `for i in 0..=n` where `n` is a parameter | `UNSUPPORTED: an inclusive for range ... whose bounds are not compile-time constants` |
+| **Inclusive `for` ranges with non-constant bounds** | `for i in 0..=n` where `n` is a parameter | ``UNSUPPORTED: an inclusive `for` range whose bounds are not compile-time constants`` (the bounds follow on the next line) |
+| **A `let` in expression position** | none found | ``UNSUPPORTED: a `let` in expression position`` |
 | **Standard-library functions needing runtime helpers** beyond the verification shim | `x.lt(y)` | usually a panic inside the translator |
 
 Three entries deserve a note.
 
 **Vectors.** Verno has never translated the compiler's variable-length collection type, and
-still does not. What changed is how you would reach it from Noir source: the old
+still does not. What changed is how you reach it from Noir source: the old
 `std::collections::vec::Vec` was removed from the standard library (`Could not resolve
 'Vec' in path`), `[T; N]::as_slice` was removed, and what used to be `Type::Slice` in the
-compiler is now `Type::Vector`. No program written against current Noir was found that
-reaches Verno's vector paths at all, so the refusals below are reachable in principle — they
-are still in the translator, and named — but were not exercised against
-`v1.0.0-beta.26`. Treat this row as "unsupported, and currently also unreachable".
+compiler is now `Type::Vector`. Current Noir writes a vector literal as `@[...]` and converts
+an array with `as_vector()`, and all three vector refusals are reached that way against
+`v1.0.0-beta.26` — `vector_literal`, `vector_from_array` and `repeated_vector_literal` in
+`test_programs/formal_verify_unsupported/`. (An earlier revision of this page called them
+unreachable; it had tried `&[...]`, which is a reference to an array.)
 
 **Negation.** `-5` written as a literal is folded by the Noir compiler into a negative
 integer literal and is fully supported; it is only negation applied to a *value* at run
 time that is not.
+
+**`let` in expression position, `match`, format-string types.** These three refusals are in
+the translator and registered, but no program reaches them: the monomorphiser emits `let` as
+a block statement, Noir `v1.0.0-beta.26` rejects `match` and `enum` unless its unstable
+`enums` feature is enabled, and a format-string literal is refused before its type is.
 
 **Inclusive ranges.** `for i in a..=b` stopped being rewritten into an exclusive range and
 now reaches the monomorphised AST as written, since Noir `v1.0.0-beta.19`

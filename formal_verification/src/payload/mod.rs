@@ -116,7 +116,7 @@ pub enum Outcome {
     #[serde(rename = "unsupported")]
     Unsupported,
     /// The Noir → VIR pipeline completed and the solver was never started.
-    /// The normal outcome on macOS, where `venir` is unavailable.
+    /// The outcome on any machine where `venir` is not installed.
     #[serde(rename = "no-solver")]
     NoSolver,
     /// Verno failed before the solver. Includes `unreachable!()`, which is a

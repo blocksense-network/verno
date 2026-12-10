@@ -3,7 +3,9 @@
 
     scripts/run-corpus.py                 # run everything, print a summary
     scripts/run-corpus.py --json out.json # also write a machine-readable report
-    scripts/run-corpus.py --baseline docs/corpus-baseline.json   # compare and exit non-zero on a regression
+    scripts/run-corpus.py --baseline test_programs/corpus-baseline.json   # compare; non-zero on a regression
+    VERNO_CORPUS_RLIMIT=0.001 scripts/run-corpus.py --budget-drill test_programs/corpus-baseline.json
+    scripts/run-corpus.py --self-test     # the classifier's own rules; needs no solver
 
 Why this exists
 ---------------
@@ -26,12 +28,14 @@ Every corpus entry lands in exactly one bucket:
   timed-out       the solver ran out of budget (SMT rlimit) or wall clock.
                   *Never* counted as a lost proof.
   unsupported     the program uses a construct Verno does not implement; Verno signals
-                  this by panicking out of a `todo!()`/`unimplemented!()`. Does not move
-                  the proved/not-proved counts.
+                  this by panicking out of `todo!("UNSUPPORTED: <construct>")`. Does not
+                  move the proved/not-proved counts. The construct must be one listed in
+                  test_programs/unsupported-constructs.json, or the run fails: a refusal
+                  nobody registered is not a known limitation.
   no-solver       the whole Noir -> VIR pipeline completed but the `venir` binary is not
                   available on this machine, so the proof was never attempted. This is
-                  the normal outcome on macOS, where `venir` and `vstd.vir` are Linux-only.
-                  It is a *front-end* pass: it proves the compiler-facing half of Verno
+                  the outcome on any machine where `venir`, `vstd.vir` and z3 have not been
+                  built (see AGENTS.md). It is a *front-end* pass: it proves the compiler-facing half of Verno
                   still works, which is precisely what an upstream Noir bump can break.
   pipeline-error  Verno failed before reaching the solver: a parse, type-check,
                   monomorphisation or VIR-generation error, or a crash. This is the
@@ -39,7 +43,7 @@ Every corpus entry lands in exactly one bucket:
 
 Pinned limits
 -------------
-See RLIMIT / WALL_CLOCK_TIMEOUT_SECS below. `--rlimit` is an SMT *resource* count, not
+See RLIMIT / WALL_CLOCK_TIMEOUT_SECS / MEMORY_LIMIT_MB below. `--rlimit` is an SMT *resource* count, not
 wall-clock time, so it is reproducible across machines; the wall-clock timeout is only a
 backstop for a hung process and any entry that hits it is reported as timed out.
 """
@@ -830,8 +834,8 @@ def self_test() -> int:
     """Assert the outcome classifier and the baseline comparison behave as documented.
 
     These are the properties the whole harness exists for, so they are checked without
-    needing a solver — which matters, because `venir` is Linux-only and the classifier
-    would otherwise be untested on the machine most of this work happens on.
+    needing a solver — which matters, because the CI job runs without `venir`, and the
+    classifier would otherwise be untested there.
     """
     failures: list[str] = []
 
