@@ -21,6 +21,12 @@ cd "$TMP_DIR/Verus-lib"
 chmod +x "$TMP_DIR/Verus-lib/source/tools/get-z3.sh"
 sed -i '1s|.*|#!/usr/bin/env bash|' "$TMP_DIR/Verus-lib/source/tools/get-z3.sh"
 ${TMP_DIR}/Verus-lib/source/tools/get-z3.sh
+# The `sed` above drops get-z3.sh's own `-eu`, so a failed download would not stop it:
+# check the solver here, by its version, before building anything against it.
+"$TMP_DIR/Verus-lib/z3" --version | grep -q "Z3 version 4.12.5" || {
+  echo "Error: get-z3.sh did not produce z3 4.12.5"
+  exit 1
+}
 cd "$TMP_DIR/Verus-lib/source"
 
 export VERUS_Z3_PATH="$TMP_DIR/Verus-lib/z3"
@@ -36,10 +42,17 @@ cd "$TMP_DIR/Verus-lib/source/"
 cargo run -p vstd_build -- ./target/debug/
 mkdir -p "$ORIGINAL_DIR/lib"
 cp "$TMP_DIR/Verus-lib/source/target/debug/vstd.vir" "$ORIGINAL_DIR/lib/vstd.vir"
+# venir runs Verus "in vargo" mode (VARGO_TARGET_DIR is set), and Verus then refuses to
+# start unless VERUS_Z3_PATH names the solver. Keep the z3 this library was built and
+# checked against, instead of deleting it with the temporary directory.
+cp "$TMP_DIR/Verus-lib/z3" "$ORIGINAL_DIR/lib/z3"
 
 # Resolve binary path
 export VERUS_STD_PATH="$ORIGINAL_DIR/lib/vstd.vir"
 
 echo "Build completed. vstd.vir is located in $ORIGINAL_DIR/lib/"
 echo "To be able to use Noir FV please export $ORIGINAL_DIR/lib/ as VARGO_TARGET_DIR"
+echo "and $ORIGINAL_DIR/lib/z3 as VERUS_Z3_PATH:"
+echo "  export VARGO_TARGET_DIR=\"$ORIGINAL_DIR/lib\""
+echo "  export VERUS_Z3_PATH=\"$ORIGINAL_DIR/lib/z3\""
 
