@@ -199,7 +199,12 @@ fn every_refusal_in_the_translator_is_a_registered_construct_and_every_registere
     let mut files = Vec::new();
     rust_files(&source_root, &mut files);
     // A walk that found nothing would satisfy every check below.
-    assert!(files.len() >= 20, "found only {} Rust files under {}", files.len(), source_root.display());
+    assert!(
+        files.len() >= 20,
+        "found only {} Rust files under {}",
+        files.len(),
+        source_root.display()
+    );
 
     let mut sites = Vec::new();
     for file in &files {
@@ -257,7 +262,8 @@ fn every_unsupported_corpus_entry_is_claimed_by_exactly_one_registered_construct
     }
     for (name, constructs) in &claimed {
         if !on_disk.contains(name) {
-            problems.push(format!("the registry names corpus entry {name:?}, which does not exist"));
+            problems
+                .push(format!("the registry names corpus entry {name:?}, which does not exist"));
         }
         if constructs.len() > 1 {
             problems.push(format!("corpus entry {name:?} is claimed by {constructs:?}"));
@@ -344,7 +350,8 @@ fn the_comparison_fails_in_both_directions_and_on_an_unnamed_site() {
 
     assert!(disagreements(&[site(Ok("alpha")), site(Ok("beta"))], &registry).is_empty());
 
-    let unregistered = disagreements(&[site(Ok("alpha")), site(Ok("beta")), site(Ok("gamma"))], &registry);
+    let unregistered =
+        disagreements(&[site(Ok("alpha")), site(Ok("beta")), site(Ok("gamma"))], &registry);
     assert_eq!(unregistered.len(), 1, "{unregistered:?}");
     assert!(unregistered[0].contains("not in the registry"));
 
@@ -355,7 +362,9 @@ fn the_comparison_fails_in_both_directions_and_on_an_unnamed_site() {
     let bare = disagreements(&[site(Ok("alpha")), site(Ok("beta")), site(Err("bare"))], &registry);
     assert_eq!(bare.len(), 1, "{bare:?}");
 
-    let duplicated =
-        disagreements(&[site(Ok("alpha")), site(Ok("beta"))], &[registry.clone(), registry].concat());
+    let duplicated = disagreements(
+        &[site(Ok("alpha")), site(Ok("beta"))],
+        &[registry.clone(), registry].concat(),
+    );
     assert_eq!(duplicated.len(), 1, "{duplicated:?}");
 }
