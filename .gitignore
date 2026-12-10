@@ -10,3 +10,4 @@ default.nix
 # Built by venir_build.sh and get_verus_std.sh (venir, vstd.vir, z3)
 /bin/
 /lib/
+__pycache__/
