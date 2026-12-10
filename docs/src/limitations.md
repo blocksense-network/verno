@@ -33,7 +33,7 @@ refusal names a construct the file does not list.
 | **Vectors** (`Vector`, formerly `Slice`) | `let v = @[x, x];`, `[x, x].as_vector()`, `@[x; 3]` | `UNSUPPORTED: vector literals` / ``vector types (`Vec<T>` / slices)`` / ``a repeated vector literal `[expr; N]` of vector type`` |
 | **Strings** | `let s = "hello";` | `UNSUPPORTED: string literals` / `string types` |
 | **Format strings** | `f"{x}"` | `UNSUPPORTED: format-string literals` / `format-string types` |
-| **`match` expressions and enums** | `match c { ... }` | `UNSUPPORTED: match expressions and enums` |
+| **`match` expressions and enums** | `match c { ... }` | ``UNSUPPORTED: `match` expressions and enums`` |
 | **Unary negation of a non-constant value** | `-x` where `x` is a variable | `UNSUPPORTED: unary negation of a non-constant value` |
 | **Inclusive `for` ranges with non-constant bounds** | `for i in 0..=n` where `n` is a parameter | ``UNSUPPORTED: an inclusive `for` range whose bounds are not compile-time constants`` (the bounds follow on the next line) |
 | **A `let` in expression position** | none found | ``UNSUPPORTED: a `let` in expression position`` |

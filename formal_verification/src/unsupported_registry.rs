@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 use proc_macro2::{TokenStream, TokenTree};
 use syn::visit::Visit;
 
-use crate::payload::panic_report::UNSUPPORTED_PREFIX;
+use crate::payload::panic_report::{UNSUPPORTED_PREFIX, unsupported_construct};
 
 const REGISTRY: &str = "test_programs/unsupported-constructs.json";
 const UNSUPPORTED_CORPUS: &str = "test_programs/formal_verify_unsupported";
@@ -37,6 +37,13 @@ const UNSUPPORTED_CORPUS: &str = "test_programs/formal_verify_unsupported";
 /// The macros that refuse a construct. `unreachable!` is deliberately absent: it
 /// marks a broken invariant, which is a bug and never a documented limitation.
 const REFUSING_MACROS: [&str; 2] = ["todo", "unimplemented"];
+
+/// A `panic!` is a refusal only if its message carries the prefix: the classifiers
+/// read any panic message with `UNSUPPORTED: ` in it as a limitation.
+const PANIC_MACRO: &str = "panic";
+
+/// The crates whose source can print a refusal at run time.
+const SOURCE_ROOTS: [&str; 2] = ["formal_verification/src", "verno/src"];
 
 /// One refusal found in the source.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,17 +55,22 @@ struct Site {
     construct: Result<String, String>,
 }
 
-/// The construct named by a refusal's message, by the rule the harness uses.
+/// The construct named by a refusal's message — by `unsupported_construct`, the
+/// rule the run-time report itself uses, so the registry cannot be checked by a
+/// different rule than the one that names the construct to a user.
 fn construct_of(message: &str) -> Result<String, String> {
-    let Some(tail) = message.strip_prefix(UNSUPPORTED_PREFIX) else {
+    if !message.starts_with(UNSUPPORTED_PREFIX) {
         return Err(format!("its message does not start with {UNSUPPORTED_PREFIX:?}"));
-    };
-    let named = tail.lines().next().unwrap_or("").trim();
-    if named.is_empty() {
-        Err("it names no construct after the prefix".to_string())
-    } else {
-        Ok(named.to_string())
     }
+    let Some(named) = unsupported_construct(message) else {
+        return Err("it names no construct after the prefix".to_string());
+    };
+    if named.contains('{') || named.contains('}') {
+        // A format placeholder (or an escaped brace) prints differently from how it
+        // is written, so the registered name would not be the name a run reports.
+        return Err("its construct's first line contains `{` or `}`".to_string());
+    }
+    Ok(named)
 }
 
 struct Collector<'a> {
@@ -67,8 +79,17 @@ struct Collector<'a> {
 }
 
 impl Collector<'_> {
-    fn record(&mut self, line: usize, body: TokenStream) {
+    fn record(&mut self, line: usize, body: TokenStream, is_panic: bool) {
         let first = body.into_iter().next();
+        if is_panic {
+            // An ordinary panic is not a refusal; one that says UNSUPPORTED is.
+            let says_unsupported = matches!(&first, Some(TokenTree::Literal(literal))
+                if syn::parse2::<syn::LitStr>(TokenTree::Literal(literal.clone()).into())
+                    .is_ok_and(|text| text.value().contains(UNSUPPORTED_PREFIX)));
+            if !says_unsupported {
+                return;
+            }
+        }
         let construct = match first {
             None => Err("it is bare: it names no construct".to_string()),
             Some(TokenTree::Literal(literal)) => {
@@ -88,11 +109,16 @@ impl Collector<'_> {
         for (index, tree) in trees.iter().enumerate() {
             match tree {
                 TokenTree::Ident(ident)
-                    if REFUSING_MACROS.iter().any(|name| ident == name)
+                    if (REFUSING_MACROS.iter().any(|name| ident == name)
+                        || ident == PANIC_MACRO)
                         && matches!(trees.get(index + 1), Some(TokenTree::Punct(p)) if p.as_char() == '!') =>
                 {
                     if let Some(TokenTree::Group(group)) = trees.get(index + 2) {
-                        self.record(ident.span().start().line, group.stream());
+                        self.record(
+                            ident.span().start().line,
+                            group.stream(),
+                            ident == PANIC_MACRO,
+                        );
                     }
                 }
                 TokenTree::Group(group) => self.scan_tokens(group.stream()),
@@ -105,9 +131,12 @@ impl Collector<'_> {
 impl<'ast> Visit<'ast> for Collector<'_> {
     fn visit_macro(&mut self, mac: &'ast syn::Macro) {
         let name = mac.path.segments.last().map(|segment| segment.ident.to_string());
-        if name.as_deref().is_some_and(|name| REFUSING_MACROS.contains(&name)) {
+        if name
+            .as_deref()
+            .is_some_and(|name| REFUSING_MACROS.contains(&name) || name == PANIC_MACRO)
+        {
             let line = mac.path.segments.last().unwrap().ident.span().start().line;
-            self.record(line, mac.tokens.clone());
+            self.record(line, mac.tokens.clone(), name.as_deref() == Some(PANIC_MACRO));
         } else {
             self.scan_tokens(mac.tokens.clone());
         }
@@ -195,16 +224,14 @@ fn disagreements(sites: &[Site], registry: &[String]) -> Vec<String> {
 #[test]
 fn every_refusal_in_the_translator_is_a_registered_construct_and_every_registered_construct_is_refused()
  {
-    let source_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
-    rust_files(&source_root, &mut files);
-    // A walk that found nothing would satisfy every check below.
-    assert!(
-        files.len() >= 20,
-        "found only {} Rust files under {}",
-        files.len(),
-        source_root.display()
-    );
+    for root in SOURCE_ROOTS {
+        let before = files.len();
+        rust_files(&repo_root().join(root), &mut files);
+        // A walk that found nothing would satisfy every check below.
+        assert!(files.len() > before, "found no Rust files under {root}");
+    }
+    assert!(files.len() >= 20, "found only {} Rust files", files.len());
 
     let mut sites = Vec::new();
     for file in &files {
@@ -295,6 +322,8 @@ fn the_scanner_reads_every_spelling_of_a_refusal() {
         fn d() { todo!(r"UNSUPPORTED: delta") }
         fn e() { todo!("UNSUPPORTED: epsilon\nthe detail on the next line: {}", 1) }
         fn f() { let _ = vec![todo!("UNSUPPORTED: zeta")]; }
+        fn g() { panic!("UNSUPPORTED: eta") }
+        fn h() { panic!("an ordinary panic, not a refusal: {}", 1) }
     "##;
     assert_eq!(
         constructs_found(source),
@@ -305,6 +334,7 @@ fn the_scanner_reads_every_spelling_of_a_refusal() {
             Ok("delta".to_string()),
             Ok("epsilon".to_string()),
             Ok("zeta".to_string()),
+            Ok("eta".to_string()),
         ]
     );
 }
@@ -317,9 +347,11 @@ fn the_scanner_rejects_a_refusal_that_names_no_construct() {
         fn c() { unimplemented!("no prefix here") }
         fn d() { todo!("{}", "UNSUPPORTED: built at run time") }
         fn e() { todo!("UNSUPPORTED:   ") }
+        fn f() { todo!("UNSUPPORTED: a {} with a placeholder", 1) }
+        fn g() { panic!("UNSUPPORTED: ") }
     "#;
     let found = constructs_found(source);
-    assert_eq!(found.len(), 5, "{found:?}");
+    assert_eq!(found.len(), 7, "{found:?}");
     assert!(found.iter().all(Result::is_err), "{found:?}");
 }
 

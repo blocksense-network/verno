@@ -70,7 +70,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 #: nothing in Verno sets it, so it is pinned here explicitly: an unpinned limit is the
 #: difference between "this proof regressed" and "this machine was busier today".
 def parse_limit(text: str) -> int | float:
-    """A limit as a number, kept an `int` when it is one so a stored `10` still equals it.
+    """A limit as a number: an `int` when it is one, so it prints and is stored as `10`.
 
     Verus' `--rlimit` is a float (and refuses 0), so a drill can lower it below 1."""
     value = float(text)
@@ -86,7 +86,8 @@ RLIMIT = parse_limit(os.environ.get("VERNO_CORPUS_RLIMIT", "10"))
 #: Noir->VIR pipeline in 43.4 s *in total*, so 120 s for a single entry is generous.
 WALL_CLOCK_TIMEOUT_SECS = float(os.environ.get("VERNO_CORPUS_TIMEOUT_SECS", "120"))
 
-#: Address-space ceiling for each entry's process tree (verno, venir and z3 inherit it), in
+#: Address-space ceiling for each process of an entry (verno, and the venir and z3 it starts,
+#: each inherit their own copy of the limit; it is not a total across them), in
 #: MiB. The largest process the 144-entry corpus starts peaks at 174 MiB resident on Linux
 #: x86_64 (`peak_child_rss_mb` in the report); the ceiling is set far above that so it only ever stops a
 #: runaway, and it is pinned so that a run on a machine with more memory cannot prove what
@@ -94,6 +95,8 @@ WALL_CLOCK_TIMEOUT_SECS = float(os.environ.get("VERNO_CORPUS_TIMEOUT_SECS", "120
 #: `pipeline-error`, never in `not-proved`. Not enforced where `resource` is unavailable
 #: (non-POSIX); the report records `null` then, and the baseline comparison refuses.
 MEMORY_LIMIT_MB = int(os.environ.get("VERNO_CORPUS_MEMORY_MB", "8192"))
+if MEMORY_LIMIT_MB <= 0:
+    sys.exit(f"VERNO_CORPUS_MEMORY_MB must be positive, not {MEMORY_LIMIT_MB}")
 
 #: Both limits can be overridden through the environment, which exists so that the
 #: timeout/regression distinction can itself be tested: lower the budget and previously
@@ -282,9 +285,16 @@ def limit_process_memory() -> None:
 
 def memory_limit_enforced() -> int | None:
     try:
-        import resource  # noqa: F401
+        import resource
     except ImportError:
         return None
+    hard = resource.getrlimit(resource.RLIMIT_AS)[1]
+    if hard != resource.RLIM_INFINITY and hard < MEMORY_LIMIT_MB * 1024 * 1024:
+        # Running under a lower ceiling than the one recorded would make the record a lie.
+        sys.exit(
+            f"this shell's hard address-space limit ({hard // (1024 * 1024)} MiB) is below "
+            f"the pinned {MEMORY_LIMIT_MB} MiB; raise it (ulimit -v) rather than the pin"
+        )
     return MEMORY_LIMIT_MB
 
 
@@ -406,6 +416,9 @@ def run_entry(verno: Path, entry: Path, kind: str) -> Result:
         "--rlimit",
         str(RLIMIT),
     ]
+    # A report left by an earlier run must never stand in for this one: a run that dies
+    # before writing would otherwise be cross-checked against the previous run's report.
+    (entry / "target" / PAYLOAD_FILE).unlink(missing_ok=True)
     started = time.monotonic()
     timed_out = False
     try:
@@ -534,7 +547,7 @@ def check_payloads(results: list[Result]) -> tuple[int, list[str]]:
         for name in missing:
             print(f"  no report written: {name}")
 
-    if agreed == 0 and results:
+    if results and len(missing) == len(results):
         problems.append(
             "no entry produced a structured report at all; the emitter is not running, "
             "and this check would otherwise have passed by finding nothing to check"
@@ -648,14 +661,34 @@ def main() -> int:
     for problem in refusal_problems:
         print(f"  {problem}")
 
-    exit_code = 0
+    comparison = None
     if args.baseline:
-        exit_code = compare_to_baseline(json.loads(args.baseline.read_text()), results)
-    elif unexpected:
-        exit_code = 1
-    if payload_problems or refusal_problems:
-        exit_code = 1
-    return exit_code
+        comparison = compare_to_baseline(json.loads(args.baseline.read_text()), results)
+    return final_exit_code(comparison, bool(unexpected), payload_problems, refusal_problems)
+
+
+#: Exit status when the ONLY failure is a disagreement between an entry's structured
+#: report and the text classification. Still a failure; kept apart from 1 so that a
+#: known, open disagreement (see AGENTS.md) cannot be mistaken for a regression, and a
+#: regression cannot hide behind it.
+EXIT_REPORT_DISAGREEMENT = 3
+
+
+def final_exit_code(
+    comparison: int | None, unexpected: bool, payload_problems: list[str],
+    refusal_problems: list[str],
+) -> int:
+    """1 for a regression, a refused comparison or a refusal problem; 3 if the reports
+    disagree and nothing else failed; 0 otherwise."""
+    if comparison is not None:
+        failed = comparison != 0
+    else:
+        failed = unexpected
+    if failed or refusal_problems:
+        return 1
+    if payload_problems:
+        return EXIT_REPORT_DISAGREEMENT
+    return 0
 
 
 def run_budget_drill(baseline: dict, args: argparse.Namespace) -> int:
@@ -710,8 +743,10 @@ def run_budget_drill(baseline: dict, args: argparse.Namespace) -> int:
     print("\n--- budget drill ---")
     for problem in problems + payload_problems:
         print(f"  {problem}")
-    if problems or payload_problems:
+    if problems:
         return 1
+    if payload_problems:
+        return EXIT_REPORT_DISAGREEMENT
     print("every previously-proved entry stayed proved or timed out; none was reported "
           "as a lost proof")
     return 0
@@ -750,6 +785,7 @@ def compare_to_baseline(baseline: dict, results: list[Result]) -> int:
         return 1
 
     before = {(r["kind"], r["name"]): r["outcome"] for r in baseline["results"]}
+    before_detail = {(r["kind"], r["name"]): r.get("detail", "") for r in baseline["results"]}
     after = {(r.kind, r.name): r for r in results}
 
     regressions: list[str] = []
@@ -767,6 +803,14 @@ def compare_to_baseline(baseline: dict, results: list[Result]) -> int:
             dropped.append(f"{kind}/{name} (was {old_outcome})")
             continue
         new_outcome = current.outcome
+        if new_outcome == old_outcome == PIPELINE_ERROR and current.detail != before_detail[key]:
+            # A recorded failure is only "unchanged" if it fails the same way: otherwise
+            # a new break on an entry that was already broken would pass unseen.
+            regressions.append(
+                f"{kind}/{name}: pipeline-error with a different cause — was "
+                f"{before_detail[key]!r}, now {current.detail!r}"
+            )
+            continue
         if new_outcome == old_outcome:
             continue
 
@@ -987,15 +1031,35 @@ def self_test() -> int:
     check("a bare `not yet implemented` (e.g. from a Noir dependency) fails",
           len(unsupported_problems(healthy + [bare], registry, complete=True)), 1)
 
-    # Unsupported entries must not move the counts the sync is judged by. The counts
-    # are stated here, not recomputed from the same list the comparison reads.
+    # Unsupported entries must not move the counts the sync is judged by: adding them
+    # to a run is not a regression, and an entry that was proved and now hits a refusal
+    # IS one (a lost capability is not a limitation).
     with_unsupported = now_no_regression + healthy
-    check("adding the unsupported corpus leaves `proved` where the baseline had it",
-          sum(1 for r in with_unsupported if r.outcome == PROVED), 1)
-    check("adding the unsupported corpus leaves `not-proved` where the baseline had it",
-          sum(1 for r in with_unsupported if r.outcome == NOT_PROVED), 0)
     exit_code = compare_to_baseline(baseline_no_regression, with_unsupported)
     check("new unsupported entries are not a regression", exit_code, 0)
+    lost = [unsupported(r.name, r.kind, UNSUPPORTED, its_construct)
+            if r.name == "was_proved_still_proved" else r for r in now_no_regression]
+    exit_code = compare_to_baseline(baseline_no_regression, lost)
+    check("a proved entry that now hits a refusal is a regression", exit_code, 1)
+
+    # A recorded pipeline-error is unchanged only if it fails the same way.
+    failing_baseline = dict(baseline_no_regression)
+    failing_baseline["results"] = [{"kind": SUCCESS_DIR, "name": "broken",
+                                    "outcome": PIPELINE_ERROR, "detail": "error: old cause"}]
+    same = [Result("broken", SUCCESS_DIR, PIPELINE_ERROR, 0.0, 1, "error: old cause")]
+    other = [Result("broken", SUCCESS_DIR, PIPELINE_ERROR, 0.0, 1, "error: new cause")]
+    check("a recorded pipeline-error failing the same way is unchanged",
+          compare_to_baseline(failing_baseline, same), 0)
+    check("a recorded pipeline-error failing a new way is a regression",
+          compare_to_baseline(failing_baseline, other), 1)
+
+    # Exit status: a report disagreement alone is 3, never 0 and never confused with 1.
+    check("exit: clean", final_exit_code(0, False, [], []), 0)
+    check("exit: regression", final_exit_code(1, False, [], []), 1)
+    check("exit: report disagreement alone", final_exit_code(0, False, ["x"], []), 3)
+    check("exit: regression and disagreement", final_exit_code(1, False, ["x"], []), 1)
+    check("exit: refusal problem", final_exit_code(0, False, [], ["x"]), 1)
+    check("exit: unexpected outcome without a baseline", final_exit_code(None, True, [], []), 1)
 
     # --- the budget drill -----------------------------------------------------------
     drill_baseline = {

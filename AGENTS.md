@@ -42,7 +42,7 @@ Noir project ──► noirc_frontend (check_crate, then the monomorphiser, driv
 | `conformance/codetracer-payload/` | Payload documents a consumer of `verno-report.json` must accept or reject. Mirrored byte-for-byte by a consumer, so edit only with that consumer. |
 | `scripts/` | `check-noir-pin.sh`, `run-corpus.py` (+ its fixtures), `run-counterexample-mutations.py`. |
 | `venir_build.sh`, `get_verus_std.sh` | Build the verifier back end into `bin/` and `lib/` (§2). |
-| `flake.nix`, `shell.nix`, `verusStd.nix`, `derivation.nix` | Nix packaging. It currently does not build (§6). |
+| `flake.nix`, `shell.nix`, `verusStd.nix`, `derivation.nix` | Nix packaging. It currently does not build (§7). |
 
 The back end lives outside this repository:
 
@@ -109,7 +109,7 @@ What each missing piece looks like, so a failure says which one:
 
 | Missing | Symptom |
 |---|---|
-| `bin/` not on `PATH` | `Failed to start the Venir binary ... No such file or directory` (the corpus calls this `no-solver`). Its advice to run `nix develop` does not currently work (§6). |
+| `bin/` not on `PATH` | `Failed to start the Venir binary ... No such file or directory` (the corpus calls this `no-solver`). Its advice to run `nix develop` does not currently work (§7). |
 | `VERUS_Z3_PATH` | `could not execute z3 process (No such file or directory)`, then `Failed to deserialize all lines outputted by Venir` |
 | `VARGO_TARGET_DIR` | `warning: did not find a valid verusroot; continuing, but the builtin and vstd crates are likely missing`, then `Failed to deserialize all lines outputted by Venir` |
 | the 1.82.0 toolchain moved or removed | `bin/venir` fails to load `librustc_driver-*.so`: `venir_build.sh` sets its RPATH to that toolchain's `lib/`. Rebuild it. |
@@ -157,8 +157,10 @@ and puts each in exactly one of six outcomes:
 | `pipeline-error` | Verno failed before the solver answered |
 
 The limits are pinned in the script: `--rlimit 10` (Verus' own default, set explicitly), a
-120 s wall-clock backstop per entry, and an 8192 MiB address-space ceiling per entry's
-process tree (the largest process peaks at 174 MiB). They are recorded in every report, and
+120 s wall-clock backstop per entry, and an 8192 MiB address-space ceiling that each process
+of an entry (`verno`, and the `venir` and z3 it starts) inherits separately — a per-process
+limit, not a total (the largest process peaks at 174 MiB). If your shell's own hard limit
+(`ulimit -v`) is lower, the runner refuses to start rather than run under a different one. They are recorded in every report, and
 `--baseline` refuses to compare runs taken under different limits. **Never loosen a limit to
 make a run pass.** The rlimit is a solver resource count, not time, so it gives the same
 answer on a slow machine as on a fast one. There is no fuel setting to pin: Verus' fuel
@@ -184,8 +186,14 @@ Two further checks fail a run outright:
   agree with the text classification. Today two entries disagree when the back end is
   present (`loop_break`, `while_loop`: `venir` exits non-zero on "loop must have a decreases
   clause"; the text reads `not-proved`, the report `pipeline-error`). This is a known open
-  question, not a regression: a run with the back end therefore exits 1 on these two alone.
-  Without the back end all 144 agree.
+  question, not a regression. A run whose only failure is such a disagreement exits **3**,
+  not 1, so it cannot be mistaken for a regression and a regression cannot hide behind it:
+  with the back end and nothing regressed, today's run exits 3. Without the back end all 144
+  agree. Each run deletes the entry's old report first, so a run that dies before writing one
+  shows as `no report written`, never as agreement with a previous run.
+
+Exit status of a corpus run: **0** clean; **1** a regression, a missing entry, a refused
+comparison or an unsupported-construct problem; **3** only report disagreements.
 - **Unsupported constructs**: a refusal must name a construct in
   `test_programs/unsupported-constructs.json`. A bare `not yet implemented` — which a Noir
   dependency's own `todo!()` also prints — is not a known limitation and fails the run.
@@ -199,7 +207,8 @@ prints a line Verno cannot parse): a known defect, kept in the corpus and in the
 A run lists it under "Entries whose outcome is not what this half of the corpus expects",
 with the detail `Failed to deserialize the following lines:` (the line itself follows in
 Verno's output, not in the summary). Against the baseline it is unchanged, so it is not a
-regression.
+regression — but a recorded `pipeline-error` counts as unchanged only while its detail line
+is the same: failing a new way is a regression.
 
 ## 5. Unsupported constructs
 
