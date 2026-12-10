@@ -63,12 +63,16 @@ The back end lives outside this repository:
 
 ```bash
 sudo apt-get install -y git curl unzip patchelf build-essential python3
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+. "$HOME/.cargo/env"    # puts ~/.cargo/bin on PATH
 ```
 
-rustup installs the right toolchains by itself from the toolchain files: `1.89.0` for Verno
-(`rust-toolchain.toml`), `1.82.0` with `rustc-dev` for `venir` and `vstd.vir` (their own
-repositories pin it; `venir-toolchain.toml` here is the Nix copy). Budget about 15 GB of disk
-for the three toolchains, the cargo cache and the three target directories.
+rustup installs the right toolchains by itself from the toolchain files, so no default
+toolchain is needed: `1.89.0` for Verno (`rust-toolchain.toml`) and `1.82.0` with `rustc-dev`
+for both `venir` and `vstd.vir` (their own repositories pin it; `venir-toolchain.toml` here is
+the Nix copy). The whole setup takes about 6.5 GB of disk (two toolchains 3.7 GB, cargo cache
+1.2 GB, Verno's `target/` 1.5 GB), plus a few GB of temporary build directories that the two
+scripts delete when they finish; have 10 GB free.
 
 ### The back end, then Verno
 
@@ -93,10 +97,13 @@ Check the whole chain with one program that must prove and one that must not:
 
 ```bash
 ./target/debug/verno --program-dir test_programs/formal_verify_success/array_as_attribute formal-verify
-# ... Verification successful!
+# exit 0; prints "Verification successful!" (and, on stderr, where it wrote its report)
 ./target/debug/verno --program-dir test_programs/formal_verify_failure/verus_post_failure formal-verify
-# ... error: postcondition not satisfied ... Verification failed due to 2 previous errors!
+# exit 1; two "error: postcondition not satisfied", then "Verification failed due to 2 previous errors!"
 ```
+
+Every run also writes `target/verno-report.json` inside the program's directory and says so
+(`verno: wrote verification report to ...`).
 
 What each missing piece looks like, so a failure says which one:
 
@@ -116,12 +123,12 @@ What each missing piece looks like, so a failure says which one:
 | Noir pin | `./scripts/check-noir-pin.sh` | nothing | seconds | every Noir dependency is on one upstream tag and `Cargo.lock` agrees |
 | Drift | `./scripts/check-noir-pin.sh --check-drift` | network | seconds | at most `MAX_RELEASES_BEHIND` releases behind upstream |
 | Build | `cargo check --workspace --all-targets --locked` | — | ~1 min after a build | it compiles against the pinned Noir |
-| Unit tests | `cargo test -p formal_verification --lib --locked` | — | < 1 s to run (134 tests) | specification parser, type inference, `SignedField`, bigint bridge, payload contract, every conformance document, the unsupported-construct registry (§5) |
+| Unit tests | `cargo test -p formal_verification --lib --locked` | — | ~20 s the first time (compiling), < 1 s to run (134 tests) | specification parser, type inference, `SignedField`, bigint bridge, payload contract, every conformance document, the unsupported-construct registry (§5) |
 | Format | `cargo fmt --all -- --check` | — | seconds | — |
-| Corpus classifier | `./scripts/run-corpus.py --self-test` | nothing | seconds | the six-outcome classification, the baseline comparison, the registry rules and the drill's verdict hold, including on real captured output (`scripts/corpus-fixtures/`) |
-| **Proof corpus** | `./scripts/run-corpus.py --baseline test_programs/corpus-baseline.json` | a build; the back end for a real run | ~3.5 min with the back end, ~2.5 min without | no regression against the baseline (§4) |
-| Budget drill | `VERNO_CORPUS_RLIMIT=0.001 ./scripts/run-corpus.py --budget-drill test_programs/corpus-baseline.json` | the back end | ~3 min | with less solver budget, no proof is reported lost: each stays proved or times out, and some do time out |
-| Integration tests | `cargo test -p verno --locked` | the back end | ~1 min (139 tests) | each success-corpus program exits 0, each failure-corpus program exits non-zero. Today 138 pass and `formal_verify_success_array_set_composite_types_3` fails (§4) |
+| Corpus classifier | `./scripts/run-corpus.py --self-test` | nothing | seconds | exit 0 and the last line `self-test: all outcome-classification properties hold`. The `BASELINE MISMATCH`, `TIMED OUT` and `NEW` blocks it prints come from its own synthetic corpus and are expected. A pass means the six-outcome classification, the baseline comparison, the registry rules and the drill's verdict hold, including on real captured output (`scripts/corpus-fixtures/`) |
+| **Proof corpus** | `./scripts/run-corpus.py --baseline test_programs/corpus-baseline.json` | a build; for a real run, the back end and the three exports of §2 in the same shell | ~3.5 min with the back end, ~2.5 min without | no regression against the baseline (§4) |
+| Budget drill | `VERNO_CORPUS_RLIMIT=0.001 ./scripts/run-corpus.py --budget-drill test_programs/corpus-baseline.json` | the back end and the three exports | ~3 min | with less solver budget, no proof is reported lost: each stays proved or times out, and some do time out |
+| Integration tests | `cargo test -p verno --locked` | the back end and the three exports | ~1 min (139 tests) | each success-corpus program exits 0, each failure-corpus program exits non-zero. Today 138 pass and `formal_verify_success_array_set_composite_types_3` fails (§4) |
 | Hooks | `prek install`, then `prek run --all-files` | `prek` (`pip install prek`) | seconds | no added file over 1024 KB, no added `.ct` recording |
 
 CI (`.github/workflows/ci.yml`, on `dev` and `stable`) runs the pin check, the build, the unit
@@ -189,6 +196,10 @@ with the back end, at the pinned limits. Look at the diff of the file before com
 
 One success entry, `array_set_composite_types_3`, is a recorded `pipeline-error` (`venir`
 prints a line Verno cannot parse): a known defect, kept in the corpus and in the baseline.
+A run lists it under "Entries whose outcome is not what this half of the corpus expects",
+with the detail `Failed to deserialize the following lines:` (the line itself follows in
+Verno's output, not in the summary). Against the baseline it is unchanged, so it is not a
+regression.
 
 ## 5. Unsupported constructs
 
@@ -261,7 +272,7 @@ Recorded so that it is a visible risk rather than a surprise:
 
 - **Two `verus-lib` forks, and two unpinned branch heads.** `venir_build.sh` and
   `get_verus_std.sh` build whatever `Venir@master` and `Aristotelis2002/verus-lib@synced_main`
-  are today. Nothing checks that the `vstd.vir` they produce matches the VIR Verno's locked
+  are today; each prints the commit it built, so record those lines with a result. Nothing checks that the `vstd.vir` they produce matches the VIR Verno's locked
   `vir` writes. It does today (§1).
 - **Why `venir` is a separate process at all** (a `rustc-dev`-linked toolchain different from
   Verno's) and the exact JSON it speaks are documented only in the source of

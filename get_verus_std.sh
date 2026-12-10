@@ -18,6 +18,8 @@ echo "Cloning Verus-lib into: $TMP_DIR"
 git clone https://github.com/Aristotelis2002/verus-lib.git -b synced_main "$TMP_DIR/Verus-lib"
 
 cd "$TMP_DIR/Verus-lib"
+# The branch head is not pinned; say which commit this vstd.vir is, so a result can name it.
+echo "Building vstd.vir from verus-lib commit $(git rev-parse HEAD)"
 chmod +x "$TMP_DIR/Verus-lib/source/tools/get-z3.sh"
 sed -i '1s|.*|#!/usr/bin/env bash|' "$TMP_DIR/Verus-lib/source/tools/get-z3.sh"
 ${TMP_DIR}/Verus-lib/source/tools/get-z3.sh

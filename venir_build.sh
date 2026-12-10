@@ -18,6 +18,8 @@ echo "Cloning Venir into: $TMP_DIR"
 git clone https://github.com/blocksense-network/Venir.git "$TMP_DIR/Venir"
 
 cd "$TMP_DIR/Venir"
+# The branch head is not pinned; say which commit this venir is, so a result can name it.
+echo "Building Venir at commit $(git rev-parse HEAD)"
 export RUSTC_BOOTSTRAP=1
 
 echo "Building project..."
