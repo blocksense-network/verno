@@ -104,17 +104,18 @@ jobs:
         run: cargo build --workspace --locked
 
       - name: Run the corpus against the recorded baseline
-        # test_programs/corpus-baseline.json was recorded on the pre-upgrade tree
-        # (Noir v1.0.0-beta.13) under the resource limits pinned in scripts/run-corpus.py.
-        # The runner refuses to compare two runs taken under different limits.
+        # test_programs/corpus-baseline.json is a run WITH the solver (venir, vstd.vir and
+        # z3 built as AGENTS.md describes) under the resource limits pinned in
+        # scripts/run-corpus.py. The runner refuses to compare two runs taken under
+        # different limits.
         #
-        # Without `venir` installed, every entry stops at the solver boundary and is
-        # reported as `no-solver`: that is a genuine pass of the compiler-facing half of
-        # Verno — which is the half an upstream Noir bump breaks — and the baseline records
-        # the same, so the comparison is meaningful. Installing `venir` here upgrades those
-        # entries to real proved/not-proved results; the runner reports the change as an
-        # availability change rather than as a regression, and a solver-backed baseline
-        # should be recorded the first time this job runs with one.
+        # This job has no `venir`, so every entry that would reach the solver stops at the
+        # solver boundary and is reported as `no-solver`: a genuine pass of the
+        # compiler-facing half of Verno — which is the half an upstream Noir bump breaks.
+        # The runner reports proved/not-proved -> no-solver as a change of solver
+        # availability, not as a regression, and still fails on any entry that stops
+        # reaching the solver (-> pipeline-error) or disappears. The unsupported-construct
+        # entries are checked in full here: a refusal happens before the solver.
         #
         # This step also carries the payload emitter's gate. Every entry writes a
         # `target/verno-report.json`, and the runner compares each report's outcome

@@ -154,7 +154,10 @@ The limits are pinned in the script: `--rlimit 10` (Verus' own default, set expl
 process tree (the largest process peaks at 174 MiB). They are recorded in every report, and
 `--baseline` refuses to compare runs taken under different limits. **Never loosen a limit to
 make a run pass.** The rlimit is a solver resource count, not time, so it gives the same
-answer on a slow machine as on a fast one.
+answer on a slow machine as on a fast one. There is no fuel setting to pin: Verus' fuel
+(how far a spec function's definition is unfolded) is not a command-line option but a
+statement in the verified code (`reveal_with_fuel`), which Verno never generates, so every
+run uses Verus' fixed default.
 
 The committed baseline is a run with the back end: 121 proved, 12 not-proved, 9
 unsupported, 2 pipeline-error, 0 timed-out. Reading a comparison:
